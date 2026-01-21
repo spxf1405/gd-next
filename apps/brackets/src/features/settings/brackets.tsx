@@ -137,7 +137,6 @@ export function SettingBrackets() {
         rowData={rowData}
         columnDefs={columnDefs}
         defaultColDef={defaultColDef}
-        
         animateRows
       />
     </div>

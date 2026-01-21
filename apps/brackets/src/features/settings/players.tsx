@@ -1,4 +1,4 @@
-import { Users } from "lucide-react";
+import { Users, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 
@@ -213,10 +213,11 @@ const PlayersDialog = () => {
                 >
                   {isDark ? "☀️ Light Mode" : "🌙 Dark Mode"}
                 </button>
-                <Dialog.Close asChild>
-                  <button className="text-slate-400 hover:text-red-500 transition-colors text-2xl">
-                    ✕
-                  </button>
+                <Dialog.Close
+                  className="p-1 rounded-lg hover:bg-white/5 text-slate-500 hover:text-white transition-all"
+                  asChild
+                >
+                  <X className="w-6 h-6 text-white stroke-[4] hover:cursor-pointer" />
                 </Dialog.Close>
               </div>
             </div>

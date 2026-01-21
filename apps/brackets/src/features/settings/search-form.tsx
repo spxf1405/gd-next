@@ -69,7 +69,7 @@ const BilliardSearchSystem = () => {
         label="Global Command Menu"
         className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] p-4"
       >
-        {/* FIX: Lớp nền để click ra ngoài là đóng */}
+        {/* FIX: Lớp nền để click ra ngoài là đóng */}  
         <div
           className="fixed inset-0 bg-black/60 backdrop-blur-md animate-in fade-in duration-300"
           onClick={() => setOpen(false)}
@@ -103,7 +103,7 @@ const BilliardSearchSystem = () => {
             {/* Nhóm: Cơ thủ */}
             <Command.Group
               label="👤 Cơ thủ"
-              className="px-2 py-2 text-[11px] font-bold text-cyan-500/80 uppercase tracking-widest"
+              className="px-2 py-2 text-[11px] font-bold text-cyan-500/80"
             >
               <Item
                 icon={User}
@@ -124,7 +124,7 @@ const BilliardSearchSystem = () => {
             {/* Nhóm: Trận đấu */}
             <Command.Group
               label="🎱 Trận đấu"
-              className="px-2 py-2 text-[11px] font-bold text-emerald-500/80 uppercase tracking-widest"
+              className="px-2 py-2 text-[11px] font-bold text-emerald-500/80"
             >
               <Item
                 icon={Sword}
@@ -144,7 +144,7 @@ const BilliardSearchSystem = () => {
             {/* Nhóm: Vòng đấu */}
             <Command.Group
               label="🧭 Vòng đấu"
-              className="px-2 py-2 text-[11px] font-bold text-purple-500/80 uppercase tracking-widest"
+              className="px-2 py-2 text-[11px] font-bold text-purple-500/80"
             >
               <Item
                 icon={Trophy}
@@ -160,10 +160,9 @@ const BilliardSearchSystem = () => {
 
             <div className="h-[1px] bg-gray-800/50 my-2 mx-2" />
 
-            {/* Nhóm: Hệ thống (Giữ lại để user điều hướng nhanh) */}
             <Command.Group
               label="⚙️ Hệ thống"
-              className="px-2 py-2 text-[11px] font-bold text-gray-500 uppercase tracking-widest"
+              className="px-2 py-2 text-[11px] font-bold text-gray-500"
             >
               <Item icon={Settings} label="Cài đặt bàn đấu" shortcut="⌘ S" />
             </Command.Group>

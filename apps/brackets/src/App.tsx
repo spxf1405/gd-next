@@ -18,6 +18,7 @@ import { useMatchesStore } from "./store/match";
 import RoundSelect from "./features/settings/round-select";
 import GamingCommandMenu from "./features/settings/search-form";
 import { PlayerMatchHistory } from "./features/settings/player-history";
+import { BracketFlow } from "./features/settings/bracket-flow";
 
 const edgeTypes = {
   bracket: BracketEdge,
@@ -34,8 +35,6 @@ export default function App() {
   const { initTourInfo, tourInfo } = useMatchesStore();
   const { width, height, setSize } = useDimensionStore();
 
-  // const { setViewport } = useReactFlow();
-
   const { nodes, edges } = useMemo(() => {
     const {
       brackets: {
@@ -50,7 +49,6 @@ export default function App() {
     };
   }, [tourInfo]);
 
-  console.log("nodes", nodes);
 
   const finalNode = useMemo(() => {
     const wbFinals = nodes.filter(
@@ -60,8 +58,6 @@ export default function App() {
     if (wbFinals.length) {
       const finalX = wbFinals[0].position.x;
 
-      console.log("1", finalX);
-      console.log("2");
       return [
         {
           id: "final-of-final",
@@ -79,7 +75,7 @@ export default function App() {
   }, [nodes]);
 
   useEffect(() => {
-    initTourInfo(Array.from({ length: 64 }, (_, i) => String(i + 1)));
+    initTourInfo(Array.from({ length: 17 }, (_, i) => String(i + 1)));
   }, [initTourInfo]);
 
   useEffect(() => {
@@ -107,7 +103,8 @@ export default function App() {
         <PlayerMatchHistory />
         <GamingCommandMenu />
       </div>
-      <div style={{ width, height }}>
+      <BracketFlow />
+      {/* <div style={{ width, height }}>
         <ReactFlow
           colorMode="dark"
           nodeTypes={nodeTypes}
@@ -126,7 +123,7 @@ export default function App() {
           <Controls />
           <Background gap={12} size={1} />
         </ReactFlow>
-      </div>
+      </div> */}
     </div>
   );
 }

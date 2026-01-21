@@ -20,6 +20,8 @@ export type WinnerBracketInfo = {
 type TourInfo = {
   players: string[];
   playerCount: number;
+  currentRound: string;
+  switchToSingleEliminationRound: string;
   centerX: number;
   brackets: {
     winner: WinnerBracketInfo;
@@ -36,13 +38,19 @@ type TourInfo = {
 type TourState = {
   tourInfo: TourInfo;
   initTourInfo: (players: string[]) => void;
+  updateCurrentRound: (round: string) => void;
   reset: () => void;
 };
 
-const initTourInfoState: Omit<TourState, "initTourInfo" | "reset"> = {
+const initTourInfoState: Omit<
+  TourState,
+  "updateCurrentRound" | "initTourInfo" | "reset"
+> = {
   tourInfo: {
     players: [],
     playerCount: 0,
+    currentRound: "",
+    switchToSingleEliminationRound: "Last 16",
     centerX: 0,
     brackets: {
       winner: {
@@ -80,7 +88,11 @@ export const useMatchesStore = create<TourState>()(
           lbTotalRounds,
         } = bracketInfo;
 
-        const { nodes: wbNodes, edges: wbEdges, centerX } = createWBFlow({
+        const {
+          nodes: wbNodes,
+          edges: wbEdges,
+          centerX,
+        } = createWBFlow({
           players: wbPlayers,
           playersForCreateMatch: wbPlayersForCreateMatch,
           playerCount: wbPlayerCount,
@@ -96,7 +108,7 @@ export const useMatchesStore = create<TourState>()(
 
         state.tourInfo.players = players;
         state.tourInfo.playerCount = playerCount;
-        state.tourInfo.centerX = centerX
+        state.tourInfo.centerX = centerX;
         state.tourInfo.brackets = {
           winner: {
             players: wbPlayers,
@@ -118,9 +130,14 @@ export const useMatchesStore = create<TourState>()(
           },
         };
       }),
+    updateCurrentRound: (round: string) => {
+      set((state) => {
+        state.tourInfo.currentRound = round;
+      });
+    },
     reset: () =>
       set((state) => {
         state.tourInfo = initTourInfoState.tourInfo;
       }),
-  }))
+  })),
 );

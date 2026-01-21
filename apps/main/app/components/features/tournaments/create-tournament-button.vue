@@ -12,10 +12,11 @@ import {
 } from "radix-vue";
 // Giả định bro đã install @iconify/vue hoặc đã có component Icon global
 import { Icon } from "@iconify/vue";
+import { useClipboard } from "@vueuse/core";
 
 const open = ref(false);
 
-const form = ref({
+const form = ref({ 
   name: "",
   type: "knockout",
   players: 16,
@@ -26,6 +27,8 @@ const handleSubmit = () => {
   console.log("Tạo giải đấu:", form.value);
   open.value = false;
 };
+
+const { copy, copied, isSupported } = useClipboard();
 </script>
 
 <template>
@@ -148,11 +151,12 @@ const handleSubmit = () => {
           </div>
 
           <div class="flex items-center gap-1.5 px-1 opacity-70">
-              <Icon icon="lucide:info" class="w-3 h-3 text-blue-400" />
-              <span class="text-[9px] text-slate-500 italic font-medium">
-                Tất cả thông tin trên đều có thể thay đổi sau khi giải đấu được tạo.
-              </span>
-            </div>
+            <Icon icon="lucide:info" class="w-3 h-3 text-blue-400" />
+            <span class="text-[9px] text-slate-500 italic font-medium">
+              Tất cả thông tin trên đều có thể thay đổi sau khi giải đấu được
+              tạo.
+            </span>
+          </div>
 
           <div class="pt-2 flex gap-3">
             <DialogClose as-child>

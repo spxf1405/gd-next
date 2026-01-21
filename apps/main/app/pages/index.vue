@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { Icon } from "@iconify/vue";
-import { onMounted, onBeforeUnmount } from "vue";
+import { ref } from "vue";
 
 definePageMeta({
-  title: "Elite Gamer - Tournament",
+  title: "Elite Gamer - Tournament Detail",
   layout: false,
 });
 
 useHead({
-  title: "Elite Gamer - Tournament",
+  title: "Elite Gamer - Tournament Detail",
   link: [
     {
       rel: "stylesheet",
@@ -21,184 +21,108 @@ useHead({
   ],
 });
 
-const orderByVal = ref("Order By: Relevance");
-const orderByOptions = [
-  "Order By: Relevance",
-  "Order By: Date",
-  "Order By: Prize Pool",
+const selectedTab = ref("overview");
+const showJoinDialog = ref(false);
+
+const tournamentInfo = {
+  name: "Winter 2025 Championship",
+  game: "League of Legends",
+  status: "Registration Open",
+  startDate: "Dec 15, 2024",
+  startTime: "18:00 UTC",
+  endDate: "Dec 22, 2024",
+  prizePool: "25,000 pts",
+  currentPlayers: 23,
+  maxPlayers: 40,
+  format: "Single Elimination",
+  platform: "PC",
+  region: "Europe",
+  organizer: "Elite Gamer Arena",
+};
+
+const schedule = [
+  { phase: "Registration", date: "Dec 1 - Dec 14", status: "active" },
+  { phase: "Group Stage", date: "Dec 15 - Dec 17", status: "upcoming" },
+  { phase: "Quarter Finals", date: "Dec 18", status: "upcoming" },
+  { phase: "Semi Finals", date: "Dec 20", status: "upcoming" },
+  { phase: "Grand Finals", date: "Dec 22", status: "upcoming" },
 ];
 
-onMounted(() => {
-  const sidebar = document.getElementById("sidebar");
-  const sidebarToggle = document.getElementById("sidebar-toggle");
-  const mainContent = document.getElementById("main-content");
+const rules = [
+  "All participants must be registered before the deadline",
+  "Match fixing and cheating will result in immediate disqualification",
+  "Players must join the match lobby 10 minutes before start time",
+  "No substitutions allowed after registration closes",
+  "Tournament organizers have final say in all disputes",
+  "Participants must follow the official game rules",
+];
 
-  let isCollapsed = false;
-  document.documentElement.style.setProperty("--sidebar-width", "256px");
+const prizes = [
+  { place: "1st Place", reward: "10,000 pts", icon: "trophy", color: "from-yellow-400 to-yellow-600" },
+  { place: "2nd Place", reward: "6,000 pts", icon: "medal", color: "from-gray-300 to-gray-400" },
+  { place: "3rd Place", reward: "4,000 pts", icon: "award", color: "from-orange-400 to-orange-600" },
+  { place: "4th Place", reward: "2,500 pts", icon: "star", color: "from-blue-400 to-blue-600" },
+];
 
-  const toggleSidebar = () => {
-    isCollapsed = !isCollapsed;
-
-    if (window.innerWidth <= 1024) {
-      // Mobile behavior - show/hide sidebar as overlay
-      sidebar?.classList.toggle("show");
-    } else {
-      // Desktop behavior - collapse/expand sidebar
-      if (isCollapsed) {
-        document.documentElement.style.setProperty("--sidebar-width", "80px");
-        sidebar?.classList.add("collapsed");
-      } else {
-        document.documentElement.style.setProperty("--sidebar-width", "256px");
-        sidebar?.classList.remove("collapsed");
-      }
-    }
-  };
-
-  sidebarToggle?.addEventListener("click", toggleSidebar);
-
-  const handleResize = () => {
-    if (window.innerWidth <= 1024) {
-      // Mobile mode - hide sidebar by default, show as overlay when toggled
-      sidebar?.classList.remove("collapsed");
-      sidebar?.classList.remove("show");
-      document.documentElement.style.setProperty("--sidebar-width", "0px");
-      isCollapsed = false;
-    } else {
-      // Desktop mode - remove mobile overlay class
-      sidebar?.classList.remove("show");
-      if (isCollapsed) {
-        document.documentElement.style.setProperty("--sidebar-width", "80px");
-        sidebar?.classList.add("collapsed");
-      } else {
-        document.documentElement.style.setProperty("--sidebar-width", "256px");
-        sidebar?.classList.remove("collapsed");
-      }
-    }
-  };
-
-  window.addEventListener("resize", handleResize);
-  handleResize();
-
-  // Cleanup listeners on unmount
-  onBeforeUnmount(() => {
-    sidebarToggle?.removeEventListener("click", toggleSidebar);
-    window.removeEventListener("resize", handleResize);
-  });
-
-  
-});
-
+const registeredPlayers = [
+  { name: "ProGamer_X", avatar: "from-purple-500 to-pink-600", joinedDate: "Dec 1, 2024", rank: "#24" },
+  { name: "SkillMaster", avatar: "from-blue-500 to-cyan-600", joinedDate: "Dec 2, 2024", rank: "#45" },
+  { name: "Champion_2024", avatar: "from-green-500 to-emerald-600", joinedDate: "Dec 3, 2024", rank: "#89" },
+  { name: "NightHawk", avatar: "from-red-500 to-orange-500", joinedDate: "Dec 3, 2024", rank: "#156" },
+  { name: "ShadowStrike", avatar: "from-violet-500 to-purple-600", joinedDate: "Dec 4, 2024", rank: "#203" },
+  { name: "ThunderBolt", avatar: "from-yellow-500 to-amber-600", joinedDate: "Dec 5, 2024", rank: "#312" },
+];
 </script>
 
 <template>
   <ClientOnly>
-    <body class="bg-dark-bg min-h-screen text-white overflow-x-hidden">
+    <body class="bg-dark-bg min-h-screen text-white">
       <!-- Fixed Header -->
       <header
         class="fixed top-0 w-full bg-darker-blue/95 backdrop-blur-md border-b border-accent-blue/20 z-40"
-        style="padding-left: var(--sidebar-width, 256px)"
       >
-        <div class="flex items-center justify-between px-6 py-3">
-          <!-- Left side with sidebar toggle -->
-          <div class="flex items-center space-x-4">
-            <button
-              id="sidebar-toggle"
-              class="p-2 hover:bg-accent-blue/20 rounded-lg transition-colors"
-            >
-              <i class="fas fa-bars text-gray-300 hover:text-white"></i>
-            </button>
-
-            <nav class="hidden md:flex items-center space-x-6">
-              <a href="#" class="flex items-center space-x-2 text-cyber-green">
-                <i class="fas fa-chart-line text-sm"></i>
-                <span>Overview</span>
-              </a>
-              <a
-                href="#"
-                class="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors"
-              >
-                <i class="fas fa-trophy text-sm"></i>
-                <span>Ladder</span>
-              </a>
-              <a
-                href="#"
-                class="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors"
-              >
-                <i class="fas fa-archive text-sm"></i>
-                <span>Archive</span>
-              </a>
-            </nav>
-          </div>
-
-          <!-- Right Side -->
-          <div class="flex items-center space-x-4">
-            <div class="hidden md:flex items-center space-x-2">
-              <SelectRoot defaultValue="relevance" v-model="orderByVal">
-                <SelectTrigger
-                  class="inline-flex bg-darker-surface items-center gap-2 border border-accent-blue/20 rounded-lg px-3 py-2 text-white text-sm"
+        <div class="max-w-7xl mx-auto px-6 py-4">
+          <div class="flex items-center justify-between">
+            <!-- Left side -->
+            <div class="flex items-center space-x-6">
+              <a href="#" class="flex items-center space-x-3">
+                <div
+                  class="w-10 h-10 bg-gradient-to-br from-accent-blue to-cyber-purple rounded-xl flex items-center justify-center shadow-lg"
                 >
-                  <SelectValue placeholder="Order By" />
-                  <SelectIcon>
-                    <Icon icon="radix-icons:chevron-down" class="h-3.5 w-3.5" />
-                  </SelectIcon>
-                </SelectTrigger>
-                <SelectPortal>
-                  <SelectContent
-                    position="popper"
-                    :sideOffset="5"
-                    :bodyLock="false"
-                    class="bg-darker-surface rounded-lg shadow-lg z-50 cursor-pointer !w-[--radix-select-trigger-width]"
-                    style="width: var(--radix-select-trigger-width)"
-                  >
-                    <SelectViewport>
-                      <SelectItem
-                        v-for="(option, index) in orderByOptions"
-                        :key="index"
-                        :value="option"
-                        class="px-3 py-2 text-white text-sm rounded-md cursor-pointer border border-transparent hover:bg-dark-blue hover:border-accent-blue/40 focus:bg-dark-blue focus:border-accent-blue/60 transition-colors duration-200 outline-none"
-                      >
-                        <SelectItemText>
-                          {{ option }}
-                        </SelectItemText>
-                      </SelectItem>
-                    </SelectViewport>
-                  </SelectContent>
-                </SelectPortal>
-              </SelectRoot>
-              <select
-                class="bg-darker-surface border border-accent-blue/20 rounded-lg px-3 py-2 text-white text-sm"
-              >
-                <option>All Platforms</option>
-                <option>PC</option>
-                <option>Console</option>
-              </select>
-              <select
-                class="bg-darker-surface border border-accent-blue/20 rounded-lg px-3 py-2 text-white text-sm"
-              >
-                <option>Region: Europe</option>
-                <option>Region: North America</option>
-                <option>Region: Asia</option>
-              </select>
+                  <i class="fas fa-gamepad text-white text-lg"></i>
+                </div>
+                <div
+                  class="text-xl font-bold bg-gradient-to-r from-accent-blue to-cyber-green bg-clip-text text-transparent"
+                >
+                  Elite Gamer
+                </div>
+              </a>
+
+              <nav class="hidden md:flex items-center space-x-6 ml-8">
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Tournaments</a
+                >
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Streams</a
+                >
+                <a
+                  href="#"
+                  class="text-gray-300 hover:text-white transition-colors"
+                  >Leaderboards</a
+                >
+              </nav>
             </div>
 
-            <div class="hidden md:block">
-              <input
-                type="text"
-                placeholder="Search in tournaments..."
-                class="bg-darker-surface border border-accent-blue/20 rounded-lg px-4 py-2 text-white placeholder-gray-400 w-64 focus:border-accent-blue/40 focus:outline-none"
-              />
-            </div>
-
-            <div class="flex items-center space-x-3">
+            <!-- Right Side -->
+            <div class="flex items-center space-x-4">
               <button
                 class="p-2 hover:bg-accent-blue/20 rounded-lg transition-colors"
               >
                 <i class="fas fa-bell text-gray-300 hover:text-white"></i>
-              </button>
-              <button
-                class="p-2 hover:bg-accent-blue/20 rounded-lg transition-colors"
-              >
-                <i class="fas fa-star text-gray-300 hover:text-white"></i>
               </button>
 
               <div class="flex items-center space-x-2">
@@ -214,1413 +138,636 @@ onMounted(() => {
         </div>
       </header>
 
-      <!-- Fixed Sidebar -->
-      <aside
-        id="sidebar"
-        class="fixed left-0 top-0 h-full bg-sidebar-gradient border-r border-accent-blue/20 z-50 transition-all duration-300 shadow-2xl"
-        style="width: var(--sidebar-width, 256px)"
-      >
-        <div class="p-6 h-full flex flex-col">
-          <!-- Logo -->
-          <div class="flex items-center space-x-3 mb-8 px-2">
-            <div
-              class="w-10 h-10 bg-gradient-to-br from-accent-blue to-cyber-purple rounded-xl flex items-center justify-center shadow-lg"
-            >
-              <i class="fas fa-gamepad text-white text-lg"></i>
-            </div>
-            <div class="sidebar-text">
-              <div
-                class="text-xl font-bold bg-gradient-to-r from-accent-blue to-cyber-green bg-clip-text text-transparent"
-              >
-                Elite Gamer
-              </div>
-              <div class="text-xs text-gray-400">Tournament Platform</div>
-            </div>
-          </div>
-
-          <!-- Profile Card -->
-          <div
-            class="bg-gradient-to-br from-dark-surface to-darker-surface rounded-xl p-4 border border-accent-blue/20 mb-6 shadow-lg"
-          >
-            <div class="flex items-center space-x-3 mb-4">
-              <div
-                class="w-12 h-12 bg-gradient-to-br from-cyber-purple to-pink-600 rounded-full flex items-center justify-center shadow-lg"
-              >
-                <i class="fas fa-crown text-white"></i>
-              </div>
-              <div class="sidebar-text">
-                <div class="text-xs text-gray-400">Good morning</div>
-                <div class="font-semibold text-white">Elite Gamer</div>
-              </div>
-            </div>
-
-            <div class="sidebar-text mb-4">
-              <div class="text-xs text-gray-400 mb-2">
-                Unlock more with Premium membership
-              </div>
-              <div class="text-xs text-gray-500">
-                New games are being released and you don't want to miss out.
-              </div>
-            </div>
-
-            <button
-              class="w-full bg-gradient-to-r from-accent-blue to-cyber-purple hover:from-accent-blue/80 hover:to-cyber-purple/80 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-lg"
-            >
-              <span class="sidebar-text">Get Started</span>
-              <i class="sidebar-icon fas fa-arrow-right"></i>
-            </button>
-          </div>
-
-          <!-- Navigation -->
-          <nav class="flex-1 space-y-2">
-            <div
-              class="sidebar-text text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4 px-2"
-            >
-              Navigation
-            </div>
-
-            <a
-              href="#"
-              class="flex items-center space-x-3 p-3 rounded-xl bg-accent-blue/20 text-accent-blue border border-accent-blue/30 shadow-sm group"
-            >
-              <i class="fas fa-trophy text-lg"></i>
-              <div
-                class="sidebar-text flex-1 flex items-center justify-between"
-              >
-                <span class="font-medium">Tournaments</span>
-                <span
-                  class="bg-accent-blue text-white text-xs px-2 py-1 rounded-full shadow-sm"
-                  >12</span
-                >
-              </div>
-            </a>
-
-            <a
-              href="#"
-              class="flex items-center space-x-3 p-3 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-200 group"
-            >
-              <i class="fas fa-video text-lg"></i>
-              <span class="sidebar-text font-medium">Streams</span>
-            </a>
-
-            <a
-              href="#"
-              class="flex items-center space-x-3 p-3 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-200 group"
-            >
-              <i class="fas fa-newspaper text-lg"></i>
-              <span class="sidebar-text font-medium">Articles</span>
-            </a>
-
-            <a
-              href="#"
-              class="flex items-center space-x-3 p-3 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-200 group"
-            >
-              <i class="fas fa-shopping-cart text-lg"></i>
-              <span class="sidebar-text font-medium">Shop</span>
-            </a>
-
-            <a
-              href="#"
-              class="flex items-center space-x-3 p-3 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-200 group"
-            >
-              <i class="fas fa-list text-lg"></i>
-              <span class="sidebar-text font-medium">Leaderboards</span>
-            </a>
-
-            <!-- Configure Section -->
-            <div
-              class="sidebar-text text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4 px-2 pt-6"
-            >
-              Configure
-            </div>
-
-            <a
-              href="#"
-              class="flex items-center space-x-3 p-3 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-200 group"
-            >
-              <i class="fas fa-headset text-lg"></i>
-              <span class="sidebar-text font-medium">Support</span>
-            </a>
-
-            <a
-              href="#"
-              class="flex items-center space-x-3 p-3 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-200 group"
-            >
-              <i class="fas fa-cog text-lg"></i>
-              <span class="sidebar-text font-medium">Settings</span>
-            </a>
-
-            <a
-              href="#"
-              class="flex items-center space-x-3 p-3 rounded-xl hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-200 group"
-            >
-              <i class="fas fa-crown text-lg"></i>
-              <span class="sidebar-text font-medium">Membership</span>
-            </a>
-          </nav>
-        </div>
-      </aside>
-
       <!-- Main Content -->
-      <main
-        id="main-content"
-        class="transition-all duration-300"
-        style="margin-left: var(--sidebar-width, 256px); padding-top: 80px"
-      >
-        <div class="p-6">
-          <!-- Hero Section -->
+      <main class="pt-24 pb-16">
+        <div class="max-w-7xl mx-auto px-6">
+          <!-- Tournament Hero -->
           <div
-            class="bg-hero-gradient rounded-2xl p-8 mb-8 relative overflow-hidden border border-accent-blue/20 shadow-2xl"
+            class="bg-hero-gradient rounded-2xl overflow-hidden border border-accent-blue/20 shadow-2xl mb-8 relative"
           >
-            <!-- Decorative background elements -->
+            <!-- Background Decorations -->
             <div
               class="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/30"
             ></div>
             <div
-              class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-cyber-purple/20 to-transparent rounded-full blur-3xl"
+              class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-purple-600/20 to-transparent rounded-full blur-3xl"
             ></div>
             <div
               class="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-accent-blue/20 to-transparent rounded-full blur-3xl"
             ></div>
 
-            <div class="relative z-10 flex flex-col lg:flex-row items-center">
-              <div class="flex-1 mb-6 lg:mb-0">
-                <div class="flex items-center space-x-3 mb-6">
-                  <span
-                    class="bg-white/10 backdrop-blur-sm border border-white/20 px-4 py-2 rounded-full text-sm font-medium shadow-lg"
-                    >345 Members</span
+            <div class="relative z-10 p-8">
+              <!-- Breadcrumb -->
+              <div class="flex items-center space-x-2 text-sm text-gray-400 mb-6">
+                <a href="#" class="hover:text-white transition-colors"
+                  >Tournaments</a
+                >
+                <i class="fas fa-chevron-right text-xs"></i>
+                <a href="#" class="hover:text-white transition-colors"
+                  >League of Legends</a
+                >
+                <i class="fas fa-chevron-right text-xs"></i>
+                <span class="text-white">Winter 2025 Championship</span>
+              </div>
+
+              <div class="flex flex-col lg:flex-row items-start justify-between">
+                <div class="flex-1 mb-6 lg:mb-0">
+                  <!-- Tournament Image/Icon -->
+                  <div
+                    class="w-24 h-24 bg-gradient-to-br from-purple-600 via-blue-600 to-purple-800 rounded-2xl flex items-center justify-center mb-6 border-2 border-white/20 shadow-2xl"
                   >
-                  <div class="flex space-x-2">
-                    <div
-                      class="w-8 h-8 bg-accent-blue/20 backdrop-blur-sm border border-accent-blue/30 rounded-lg flex items-center justify-center"
+                    <i class="fas fa-sword text-5xl text-white drop-shadow-lg"></i>
+                  </div>
+
+                  <!-- Tournament Name -->
+                  <h1
+                    class="text-4xl lg:text-5xl font-bold mb-4 leading-tight"
+                  >
+                    {{ tournamentInfo.name }}
+                  </h1>
+
+                  <!-- Tournament Meta -->
+                  <div class="flex flex-wrap gap-3 mb-6">
+                    <span
+                      class="bg-purple-600/80 backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-semibold border border-purple-400/30"
                     >
-                      <i class="fab fa-windows text-accent-blue"></i>
+                      {{ tournamentInfo.game }}
+                    </span>
+                    <span
+                      class="bg-cyber-green/20 text-cyber-green backdrop-blur-sm px-4 py-2 rounded-lg text-sm font-semibold border border-cyber-green/30 animate-pulse"
+                    >
+                      <i class="fas fa-circle text-xs mr-2"></i>{{
+                        tournamentInfo.status
+                      }}
+                    </span>
+                    <span
+                      class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-lg text-sm border border-white/20"
+                    >
+                      <i class="fab fa-windows mr-2"></i>{{ tournamentInfo.platform }}
+                    </span>
+                    <span
+                      class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-lg text-sm border border-white/20"
+                    >
+                      <i class="fas fa-globe mr-2"></i>{{ tournamentInfo.region }}
+                    </span>
+                  </div>
+
+                  <!-- Quick Stats -->
+                  <div class="flex items-center space-x-8">
+                    <div>
+                      <div class="text-sm text-gray-400 mb-1">Prize Pool</div>
+                      <div
+                        class="text-2xl font-bold bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent"
+                      >
+                        {{ tournamentInfo.prizePool }}
+                      </div>
                     </div>
-                    <div
-                      class="w-8 h-8 bg-accent-blue/20 backdrop-blur-sm border border-accent-blue/30 rounded-lg flex items-center justify-center"
-                    >
-                      <i class="fab fa-playstation text-accent-blue"></i>
+                    <div>
+                      <div class="text-sm text-gray-400 mb-1">Players</div>
+                      <div class="text-2xl font-bold text-white">
+                        {{ tournamentInfo.currentPlayers }}/{{
+                          tournamentInfo.maxPlayers
+                        }}
+                      </div>
+                    </div>
+                    <div>
+                      <div class="text-sm text-gray-400 mb-1">Format</div>
+                      <div class="text-2xl font-bold text-accent-blue">
+                        {{ tournamentInfo.format }}
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <h1
-                  class="text-4xl lg:text-6xl font-bold mb-6 leading-tight"
-                  style="
-                    font-family: Orbitron, sans-serif;
-                    letter-spacing: -0.02em;
-                    color: #ffffff;
-                  "
+                <!-- Action Card -->
+                <div
+                  class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-6 min-w-[320px] shadow-2xl"
                 >
-                  COMPETE IN<br />
-                  <span
-                    class="bg-gradient-to-r from-cyber-green to-accent-blue bg-clip-text text-transparent"
-                    style="
-                      font-family: Orbitron, sans-serif;
-                      letter-spacing: -0.02em;
+                  <div class="text-center mb-6">
+                    <div class="text-sm text-gray-400 mb-2">Tournament Starts In</div>
+                    <div class="text-4xl font-bold text-cyber-green mb-1">
+                      07:45:52
+                    </div>
+                    <div class="text-sm text-gray-400">
+                      {{ tournamentInfo.startDate }} at {{ tournamentInfo.startTime }}
+                    </div>
+                  </div>
+
+                  <button
+                    @click="showJoinDialog = true"
+                    class="w-full bg-gradient-to-r from-cyber-green to-accent-blue hover:from-cyber-green/80 hover:to-accent-blue/80 px-6 py-4 rounded-xl font-bold text-lg text-black transition-all duration-200 shadow-lg mb-4"
+                  >
+                    <i class="fas fa-trophy mr-2"></i>Join Tournament
+                  </button>
+
+                  <div class="flex gap-2">
+                    <button
+                      class="flex-1 bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+                    >
+                      <i class="fas fa-share mr-2"></i>Share
+                    </button>
+                    <button
+                      class="flex-1 bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+                    >
+                      <i class="fas fa-star mr-2"></i>Follow
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabs Navigation using Radix UI -->
+          <TabsRoot v-model="selectedTab" class="mb-8">
+            <TabsList
+              class="bg-darker-surface border border-accent-blue/20 rounded-xl p-1 inline-flex space-x-1"
+            >
+              <TabsTrigger
+                value="overview"
+                class="px-6 py-3 rounded-lg text-sm font-medium transition-all duration-200 data-[state=active]:bg-accent-blue data-[state=active]:text-white text-gray-400 hover:text-white"
+              >
+                Overview
+              </TabsTrigger>
+              <TabsTrigger
+                value="schedule"
+                class="px-6 py-3 rounded-lg text-sm font-medium transition-all duration-200 data-[state=active]:bg-accent-blue data-[state=active]:text-white text-gray-400 hover:text-white"
+              >
+                Schedule
+              </TabsTrigger>
+              <TabsTrigger
+                value="participants"
+                class="px-6 py-3 rounded-lg text-sm font-medium transition-all duration-200 data-[state=active]:bg-accent-blue data-[state=active]:text-white text-gray-400 hover:text-white"
+              >
+                Participants
+              </TabsTrigger>
+              <TabsTrigger
+                value="rules"
+                class="px-6 py-3 rounded-lg text-sm font-medium transition-all duration-200 data-[state=active]:bg-accent-blue data-[state=active]:text-white text-gray-400 hover:text-white"
+              >
+                Rules
+              </TabsTrigger>
+              <TabsTrigger
+                value="prizes"
+                class="px-6 py-3 rounded-lg text-sm font-medium transition-all duration-200 data-[state=active]:bg-accent-blue data-[state=active]:text-white text-gray-400 hover:text-white"
+              >
+                Prizes
+              </TabsTrigger>
+            </TabsList>
+
+            <!-- Overview Tab -->
+            <TabsContent value="overview" class="mt-6">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Tournament Info -->
+                <div class="lg:col-span-2">
+                  <div
+                    class="bg-card-gradient border border-accent-blue/20 rounded-2xl p-6 mb-6"
+                  >
+                    <h2 class="text-2xl font-bold mb-4">About Tournament</h2>
+                    <p class="text-gray-300 mb-4 leading-relaxed">
+                      Welcome to the Winter 2025 Championship! This is the biggest
+                      League of Legends tournament of the season, featuring the
+                      best players from across Europe. Compete for glory, climb
+                      the ranks, and win amazing prizes.
+                    </p>
+                    <p class="text-gray-300 mb-4 leading-relaxed">
+                      This tournament will test your skills, strategy, and
+                      teamwork. Only the best will advance through each stage to
+                      reach the grand finals. Make sure you're prepared and ready
+                      to give your best performance!
+                    </p>
+                    <div
+                      class="bg-accent-blue/10 border border-accent-blue/20 rounded-lg p-4"
+                    >
+                      <div class="flex items-start space-x-3">
+                        <i class="fas fa-info-circle text-accent-blue mt-1"></i>
+                        <div>
+                          <div class="font-semibold mb-1">Important Notice</div>
+                          <div class="text-sm text-gray-400">
+                            All participants must be registered at least 24 hours
+                            before the tournament starts. Late registrations will
+                            not be accepted.
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Tournament Stats -->
+                  <div
+                    class="bg-card-gradient border border-accent-blue/20 rounded-2xl p-6"
+                  >
+                    <h2 class="text-2xl font-bold mb-6">Tournament Stats</h2>
+                    <div class="grid grid-cols-2 gap-6">
+                      <div
+                        class="bg-darker-surface/50 rounded-xl p-4 border border-accent-blue/10"
+                      >
+                        <div class="text-sm text-gray-400 mb-2">Total Matches</div>
+                        <div class="text-3xl font-bold text-white">39</div>
+                      </div>
+                      <div
+                        class="bg-darker-surface/50 rounded-xl p-4 border border-accent-blue/10"
+                      >
+                        <div class="text-sm text-gray-400 mb-2">Avg. Duration</div>
+                        <div class="text-3xl font-bold text-white">35 min</div>
+                      </div>
+                      <div
+                        class="bg-darker-surface/50 rounded-xl p-4 border border-accent-blue/10"
+                      >
+                        <div class="text-sm text-gray-400 mb-2">Slots Filled</div>
+                        <div class="text-3xl font-bold text-cyber-green">58%</div>
+                      </div>
+                      <div
+                        class="bg-darker-surface/50 rounded-xl p-4 border border-accent-blue/10"
+                      >
+                        <div class="text-sm text-gray-400 mb-2">
+                          Spectators Expected
+                        </div>
+                        <div class="text-3xl font-bold text-accent-blue">5.2K</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="space-y-6">
+                  <!-- Tournament Details -->
+                  <div
+                    class="bg-card-gradient border border-accent-blue/20 rounded-2xl p-6"
+                  >
+                    <h3 class="text-xl font-bold mb-4">Details</h3>
+                    <div class="space-y-4">
+                      <div class="flex justify-between items-center">
+                        <span class="text-gray-400 text-sm">Organizer</span>
+                        <span class="font-medium">{{
+                          tournamentInfo.organizer
+                        }}</span>
+                      </div>
+                      <div class="flex justify-between items-center">
+                        <span class="text-gray-400 text-sm">Start Date</span>
+                        <span class="font-medium">{{
+                          tournamentInfo.startDate
+                        }}</span>
+                      </div>
+                      <div class="flex justify-between items-center">
+                        <span class="text-gray-400 text-sm">End Date</span>
+                        <span class="font-medium">{{
+                          tournamentInfo.endDate
+                        }}</span>
+                      </div>
+                      <div class="flex justify-between items-center">
+                        <span class="text-gray-400 text-sm">Format</span>
+                        <span class="font-medium">{{
+                          tournamentInfo.format
+                        }}</span>
+                      </div>
+                      <div class="flex justify-between items-center">
+                        <span class="text-gray-400 text-sm">Region</span>
+                        <span class="font-medium">{{ tournamentInfo.region }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Progress Bar -->
+                  <div
+                    class="bg-card-gradient border border-accent-blue/20 rounded-2xl p-6"
+                  >
+                    <h3 class="text-xl font-bold mb-4">Registration Progress</h3>
+                    <div class="mb-4">
+                      <div class="flex justify-between text-sm mb-2">
+                        <span class="text-gray-400">Players Registered</span>
+                        <span class="font-medium"
+                          >{{ tournamentInfo.currentPlayers }}/{{
+                            tournamentInfo.maxPlayers
+                          }}</span
+                        >
+                      </div>
+                      <div
+                        class="h-3 bg-darker-surface rounded-full overflow-hidden"
+                      >
+                        <div
+                          class="h-full bg-gradient-to-r from-cyber-green to-accent-blue rounded-full transition-all duration-500"
+                          :style="`width: ${(tournamentInfo.currentPlayers / tournamentInfo.maxPlayers) * 100}%`"
+                        ></div>
+                      </div>
+                    </div>
+                    <div class="text-sm text-gray-400">
+                      {{
+                        tournamentInfo.maxPlayers - tournamentInfo.currentPlayers
+                      }}
+                      slots remaining
+                    </div>
+                  </div>
+
+                  <!-- Social Share -->
+                  <div
+                    class="bg-gradient-to-br from-cyber-purple/20 to-accent-blue/20 border border-accent-blue/30 rounded-2xl p-6"
+                  >
+                    <h3 class="text-xl font-bold mb-4">Share Tournament</h3>
+                    <div class="flex gap-2">
+                      <button
+                        class="flex-1 bg-[#5865F2] hover:bg-[#4752C4] py-3 rounded-lg transition-colors"
+                      >
+                        <i class="fab fa-discord"></i>
+                      </button>
+                      <button
+                        class="flex-1 bg-[#1DA1F2] hover:bg-[#1A8CD8] py-3 rounded-lg transition-colors"
+                      >
+                        <i class="fab fa-twitter"></i>
+                      </button>
+                      <button
+                        class="flex-1 bg-[#6441A5] hover:bg-[#553A8F] py-3 rounded-lg transition-colors"
+                      >
+                        <i class="fab fa-twitch"></i>
+                      </button>
+                      <button
+                        class="flex-1 bg-white/10 hover:bg-white/20 py-3 rounded-lg transition-colors border border-white/20"
+                      >
+                        <i class="fas fa-link"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+
+            <!-- Schedule Tab -->
+            <TabsContent value="schedule" class="mt-6">
+              <div
+                class="bg-card-gradient border border-accent-blue/20 rounded-2xl p-6"
+              >
+                <h2 class="text-2xl font-bold mb-6">Tournament Schedule</h2>
+                <div class="space-y-4">
+                  <div
+                    v-for="(phase, index) in schedule"
+                    :key="index"
+                    class="flex items-center space-x-4 p-4 rounded-xl transition-all duration-200"
+                    :class="
+                      phase.status === 'active'
+                        ? 'bg-accent-blue/10 border border-accent-blue/30'
+                        : 'bg-darker-surface/50 border border-accent-blue/10 hover:border-accent-blue/20'
                     "
-                    >YOUR FAVOURITE GAMES</span
                   >
-                </h1>
-                <p class="text-gray-300 mb-8 max-w-md text-lg">
-                  Compete in epic tournaments on Elite Gamers Arena.
-                </p>
-
-                <div class="flex items-center space-x-12 mb-8">
-                  <div class="text-center">
                     <div
-                      class="text-3xl font-bold text-cyber-green flex items-center justify-center mb-2"
+                      class="w-12 h-12 rounded-full flex items-center justify-center font-bold"
+                      :class="
+                        phase.status === 'active'
+                          ? 'bg-gradient-to-br from-cyber-green to-accent-blue text-black'
+                          : 'bg-darker-surface text-gray-400'
+                      "
                     >
-                      <i class="fas fa-gamepad mr-3 text-2xl"></i>3,200
+                      {{ index + 1 }}
                     </div>
-                    <div class="text-sm text-gray-400 font-medium">
-                      Matches played
+                    <div class="flex-1">
+                      <div class="font-semibold text-lg">{{ phase.phase }}</div>
+                      <div class="text-sm text-gray-400">{{ phase.date }}</div>
                     </div>
-                  </div>
-                  <div class="text-center">
                     <div
-                      class="text-3xl font-bold text-accent-blue flex items-center justify-center mb-2"
+                      v-if="phase.status === 'active'"
+                      class="bg-cyber-green/20 text-cyber-green px-4 py-2 rounded-lg text-sm font-semibold border border-cyber-green/30"
                     >
-                      <i class="fas fa-trophy mr-3 text-2xl"></i>235
+                      <i class="fas fa-circle text-xs mr-2 animate-pulse"></i
+                      >Active
                     </div>
-                    <div class="text-sm text-gray-400 font-medium">
-                      Tournaments held
+                    <div
+                      v-else
+                      class="bg-gray-600/20 text-gray-400 px-4 py-2 rounded-lg text-sm font-semibold border border-gray-600/30"
+                    >
+                      Upcoming
                     </div>
                   </div>
                 </div>
               </div>
+            </TabsContent>
 
-              <div class="flex-shrink-0">
-                <div class="flex items-center space-x-6">
-                  <div
-                    class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-6 text-center shadow-xl"
-                  >
-                    <div class="text-3xl font-bold mb-1">565</div>
-                    <div class="text-xs text-gray-400">Active Players</div>
-                  </div>
-                  <div class="flex flex-col space-y-3">
-                    <div
-                      class="w-14 h-14 bg-gradient-to-br from-red-500 to-orange-500 rounded-full shadow-lg border-2 border-white/20"
-                    ></div>
-                    <div
-                      class="w-14 h-14 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full shadow-lg border-2 border-white/20"
-                    ></div>
-                    <div
-                      class="w-14 h-14 bg-gradient-to-br from-pink-500 to-red-500 rounded-full shadow-lg border-2 border-white/20"
-                    ></div>
-                    <div
-                      class="w-14 h-14 bg-gradient-to-br from-green-500 to-blue-500 rounded-full shadow-lg border-2 border-white/20"
-                    ></div>
-                    <div
-                      class="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full shadow-lg border-2 border-white/20"
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="mb-8">
-            <div class="flex items-center justify-between mb-6">
-              <div>
-                <h2 class="text-3xl font-bold mb-2">FEATURED TOURNAMENTS</h2>
-                <p class="text-gray-400">
-                  Participate in contests and win prizes
-                </p>
-              </div>
-              <button
-                class="bg-gradient-to-r from-accent-blue to-cyber-purple px-6 py-2 rounded-xl font-medium hover:from-accent-blue/80 hover:to-cyber-purple/80 transition-all duration-200 shadow-lg"
-              >
-                View All
-              </button>
-            </div>
-
-            <div
-              class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6"
-            >
-              <!-- Tournament Card 1 -->
+            <!-- Participants Tab -->
+            <TabsContent value="participants" class="mt-6">
               <div
-                class="bg-card-gradient rounded-2xl border border-accent-blue/20 overflow-hidden group hover:border-accent-blue/40 hover:shadow-2xl hover:shadow-accent-blue/10 transition-all duration-300 hover:-translate-y-2"
+                class="bg-card-gradient border border-accent-blue/20 rounded-2xl p-6"
               >
-                <div class="relative">
+                <div class="flex items-center justify-between mb-6">
+                  <h2 class="text-2xl font-bold">Registered Players</h2>
                   <div
-                    class="h-48 bg-gradient-to-br from-purple-600 via-blue-600 to-purple-800 flex items-center justify-center relative overflow-hidden"
+                    class="bg-accent-blue/20 text-accent-blue px-4 py-2 rounded-lg text-sm font-semibold"
                   >
-                    <div
-                      class="absolute inset-0 bg-gradient-to-tr from-black/40 to-transparent"
-                    ></div>
-                    <i
-                      class="fas fa-sword text-5xl text-white relative z-10 drop-shadow-lg"
-                    ></i>
-                    <div
-                      class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"
-                    ></div>
-                  </div>
-                  <div
-                    class="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-lg text-sm border border-white/20"
-                  >
-                    <i class="fas fa-clock mr-2 text-cyber-green"></i>07:45:52
-                  </div>
-                  <div
-                    class="absolute top-4 right-4 bg-purple-600/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm font-semibold border border-purple-400/30"
-                  >
-                    League
+                    {{ tournamentInfo.currentPlayers }} Players
                   </div>
                 </div>
-                <div class="p-6">
-                  <h3 class="font-bold text-xl mb-3">Winter 2025 Tournament</h3>
-                  <p class="text-gray-400 text-sm mb-6 line-clamp-2">
-                    Compete with your friends in this winter season themed
-                    championship.
-                  </p>
-                  <div class="flex items-center justify-between mb-6">
-                    <div
-                      class="bg-gradient-to-r from-yellow-400 to-yellow-600 text-black px-4 py-2 rounded-lg font-bold text-sm shadow-lg"
-                    >
-                      12,500 pts 💰
-                    </div>
-                    <button
-                      class="bg-gradient-to-r from-accent-blue to-cyan-500 hover:from-accent-blue/80 hover:to-cyan-500/80 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-lg"
-                    >
-                      Join Tournament
-                    </button>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <div class="flex -space-x-2">
-                      <div
-                        class="w-8 h-8 bg-violet-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-amber-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-rose-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-sky-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                    </div>
-                    <span class="text-sm text-gray-400 font-medium"
-                      >23/40 Slots</span
-                    >
-                  </div>
-                </div>
-              </div>
 
-              <!-- Tournament Card 2 -->
-              <div
-                class="bg-card-gradient rounded-2xl border border-red-500/20 overflow-hidden group hover:border-red-500/40 hover:shadow-2xl hover:shadow-red-500/10 transition-all duration-300 hover:-translate-y-2"
-              >
-                <div class="relative">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div
-                    class="h-48 bg-gradient-to-br from-red-600 via-orange-600 to-red-800 flex items-center justify-center relative overflow-hidden"
+                    v-for="(player, index) in registeredPlayers"
+                    :key="index"
+                    class="bg-darker-surface/50 rounded-xl p-4 border border-accent-blue/10 hover:border-accent-blue/30 transition-all duration-200"
                   >
-                    <div
-                      class="absolute inset-0 bg-gradient-to-tr from-black/40 to-transparent"
-                    ></div>
-                    <i
-                      class="fas fa-shield-alt text-5xl text-white relative z-10 drop-shadow-lg"
-                    ></i>
-                    <div
-                      class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"
-                    ></div>
-                  </div>
-                  <div
-                    class="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-lg text-sm border border-white/20"
-                  >
-                    <i class="fas fa-clock mr-2 text-cyber-green"></i>12:23:15
-                  </div>
-                  <div
-                    class="absolute top-4 right-4 bg-red-600/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm font-semibold border border-red-400/30"
-                  >
-                    Championship
-                  </div>
-                </div>
-                <div class="p-6">
-                  <h3 class="font-bold text-xl mb-3">Fire Warriors Cup</h3>
-                  <p class="text-gray-400 text-sm mb-6 line-clamp-2">
-                    Battle in the flames and prove your warrior spirit in this
-                    intense competition.
-                  </p>
-                  <div class="flex items-center justify-between mb-6">
-                    <div
-                      class="bg-gradient-to-r from-orange-400 to-red-500 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg"
-                    >
-                      8,750 pts 🔥
-                    </div>
-                    <button
-                      class="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-500/80 hover:to-orange-500/80 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-lg"
-                    >
-                      Join Tournament
-                    </button>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <div class="flex -space-x-2">
+                    <div class="flex items-center space-x-4">
                       <div
-                        class="w-8 h-8 bg-red-500 rounded-full border-2 border-darker-blue shadow-sm"
+                        class="w-12 h-12 rounded-full bg-gradient-to-br shadow-lg"
+                        :class="player.avatar"
                       ></div>
+                      <div class="flex-1">
+                        <div class="font-semibold">{{ player.name }}</div>
+                        <div class="text-sm text-gray-400">
+                          Joined {{ player.joinedDate }}
+                        </div>
+                      </div>
                       <div
-                        class="w-8 h-8 bg-orange-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-yellow-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                    </div>
-                    <span class="text-sm text-gray-400 font-medium"
-                      >18/30 Slots</span
-                    >
-                  </div>
-                </div>
-              </div>
-
-              <!-- Tournament Card 3 -->
-              <div
-                class="bg-card-gradient rounded-2xl border border-green-500/20 overflow-hidden group hover:border-green-500/40 hover:shadow-2xl hover:shadow-green-500/10 transition-all duration-300 hover:-translate-y-2"
-              >
-                <div class="relative">
-                  <div
-                    class="h-48 bg-gradient-to-br from-green-600 via-emerald-600 to-teal-700 flex items-center justify-center relative overflow-hidden"
-                  >
-                    <div
-                      class="absolute inset-0 bg-gradient-to-tr from-black/40 to-transparent"
-                    ></div>
-                    <i
-                      class="fas fa-leaf text-5xl text-white relative z-10 drop-shadow-lg"
-                    ></i>
-                    <div
-                      class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"
-                    ></div>
-                  </div>
-                  <div
-                    class="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-lg text-sm border border-white/20"
-                  >
-                    <i class="fas fa-clock mr-2 text-cyber-green"></i>03:12:44
-                  </div>
-                  <div
-                    class="absolute top-4 right-4 bg-green-600/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm font-semibold border border-green-400/30"
-                  >
-                    Eco League
-                  </div>
-                </div>
-                <div class="p-6">
-                  <h3 class="font-bold text-xl mb-3">Nature's Guardian</h3>
-                  <p class="text-gray-400 text-sm mb-6 line-clamp-2">
-                    Protect the environment and showcase your eco-friendly
-                    gaming skills.
-                  </p>
-                  <div class="flex items-center justify-between mb-6">
-                    <div
-                      class="bg-gradient-to-r from-green-400 to-emerald-500 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg"
-                    >
-                      15,200 pts 🌿
-                    </div>
-                    <button
-                      class="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-500/80 hover:to-emerald-500/80 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-lg"
-                    >
-                      Join Tournament
-                    </button>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <div class="flex -space-x-2">
-                      <div
-                        class="w-8 h-8 bg-green-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-emerald-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-teal-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-lime-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-cyan-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                    </div>
-                    <span class="text-sm text-gray-400 font-medium"
-                      >35/50 Slots</span
-                    >
-                  </div>
-                </div>
-              </div>
-
-              <!-- Tournament Card 4 -->
-              <div
-                class="bg-card-gradient rounded-2xl border border-pink-500/20 overflow-hidden group hover:border-pink-500/40 hover:shadow-2xl hover:shadow-pink-500/10 transition-all duration-300 hover:-translate-y-2"
-              >
-                <div class="relative">
-                  <div
-                    class="h-48 bg-gradient-to-br from-pink-600 via-rose-600 to-purple-700 flex items-center justify-center relative overflow-hidden"
-                  >
-                    <div
-                      class="absolute inset-0 bg-gradient-to-tr from-black/40 to-transparent"
-                    ></div>
-                    <i
-                      class="fas fa-heart text-5xl text-white relative z-10 drop-shadow-lg"
-                    ></i>
-                    <div
-                      class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"
-                    ></div>
-                  </div>
-                  <div
-                    class="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-lg text-sm border border-white/20"
-                  >
-                    <i class="fas fa-clock mr-2 text-cyber-green"></i>01:55:30
-                  </div>
-                  <div
-                    class="absolute top-4 right-4 bg-pink-600/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm font-semibold border border-pink-400/30"
-                  >
-                    Special
-                  </div>
-                </div>
-                <div class="p-6">
-                  <h3 class="font-bold text-xl mb-3">Love & Gaming</h3>
-                  <p class="text-gray-400 text-sm mb-6 line-clamp-2">
-                    A special Valentine's themed tournament for couples and
-                    gaming enthusiasts.
-                  </p>
-                  <div class="flex items-center justify-between mb-6">
-                    <div
-                      class="bg-gradient-to-r from-pink-400 to-rose-500 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg"
-                    >
-                      9,999 pts 💕
-                    </div>
-                    <button
-                      class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-500/80 hover:to-rose-500/80 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-lg"
-                    >
-                      Join Tournament
-                    </button>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <div class="flex -space-x-2">
-                      <div
-                        class="w-8 h-8 bg-pink-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-rose-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                    </div>
-                    <span class="text-sm text-gray-400 font-medium"
-                      >14/20 Slots</span
-                    >
-                  </div>
-                </div>
-              </div>
-
-              <!-- Tournament Card 5 -->
-              <div
-                class="bg-card-gradient rounded-2xl border border-indigo-500/20 overflow-hidden group hover:border-indigo-500/40 hover:shadow-2xl hover:shadow-indigo-500/10 transition-all duration-300 hover:-translate-y-2"
-              >
-                <div class="relative">
-                  <div
-                    class="h-48 bg-gradient-to-br from-indigo-600 via-blue-700 to-purple-800 flex items-center justify-center relative overflow-hidden"
-                  >
-                    <div
-                      class="absolute inset-0 bg-gradient-to-tr from-black/40 to-transparent"
-                    ></div>
-                    <i
-                      class="fas fa-star text-5xl text-white relative z-10 drop-shadow-lg"
-                    ></i>
-                    <div
-                      class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"
-                    ></div>
-                  </div>
-                  <div
-                    class="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-lg text-sm border border-white/20"
-                  >
-                    <i class="fas fa-clock mr-2 text-cyber-green"></i>05:30:18
-                  </div>
-                  <div
-                    class="absolute top-4 right-4 bg-indigo-600/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm font-semibold border border-indigo-400/30"
-                  >
-                    Elite
-                  </div>
-                </div>
-                <div class="p-6">
-                  <h3 class="font-bold text-xl mb-3">Stellar Champions</h3>
-                  <p class="text-gray-400 text-sm mb-6 line-clamp-2">
-                    Reach for the stars in this cosmic gaming championship for
-                    elite players.
-                  </p>
-                  <div class="flex items-center justify-between mb-6">
-                    <div
-                      class="bg-gradient-to-r from-indigo-400 to-purple-500 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg"
-                    >
-                      25,000 pts ⭐
-                    </div>
-                    <button
-                      class="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-500/80 hover:to-purple-600/80 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-lg"
-                    >
-                      Join Tournament
-                    </button>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <div class="flex -space-x-2">
-                      <div
-                        class="w-8 h-8 bg-indigo-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-purple-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-blue-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                    </div>
-                    <span class="text-sm text-gray-400 font-medium"
-                      >8/15 Slots</span
-                    >
-                  </div>
-                </div>
-              </div>
-
-              <!-- Tournament Card 6 -->
-              <div
-                class="bg-card-gradient rounded-2xl border border-amber-500/20 overflow-hidden group hover:border-amber-500/40 hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-300 hover:-translate-y-2"
-              >
-                <div class="relative">
-                  <div
-                    class="h-48 bg-gradient-to-br from-amber-600 via-yellow-600 to-orange-700 flex items-center justify-center relative overflow-hidden"
-                  >
-                    <div
-                      class="absolute inset-0 bg-gradient-to-tr from-black/40 to-transparent"
-                    ></div>
-                    <i
-                      class="fas fa-crown text-5xl text-white relative z-10 drop-shadow-lg"
-                    ></i>
-                    <div
-                      class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"
-                    ></div>
-                  </div>
-                  <div
-                    class="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-lg text-sm border border-white/20"
-                  >
-                    <i class="fas fa-clock mr-2 text-cyber-green"></i>09:15:42
-                  </div>
-                  <div
-                    class="absolute top-4 right-4 bg-amber-600/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm font-semibold border border-amber-400/30"
-                  >
-                    Royal
-                  </div>
-                </div>
-                <div class="p-6">
-                  <h3 class="font-bold text-xl mb-3">Golden Throne</h3>
-                  <p class="text-gray-400 text-sm mb-6 line-clamp-2">
-                    Claim your rightful place on the golden throne in this royal
-                    tournament.
-                  </p>
-                  <div class="flex items-center justify-between mb-6">
-                    <div
-                      class="bg-gradient-to-r from-amber-400 to-yellow-500 text-black px-4 py-2 rounded-lg font-bold text-sm shadow-lg"
-                    >
-                      20,000 pts 👑
-                    </div>
-                    <button
-                      class="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-500/80 hover:to-yellow-500/80 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-lg text-black"
-                    >
-                      Join Tournament
-                    </button>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <div class="flex -space-x-2">
-                      <div
-                        class="w-8 h-8 bg-amber-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-yellow-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-orange-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-red-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                    </div>
-                    <span class="text-sm text-gray-400 font-medium"
-                      >12/25 Slots</span
-                    >
-                  </div>
-                </div>
-              </div>
-
-              <!-- Tournament Card 7 -->
-              <div
-                class="bg-card-gradient rounded-2xl border border-teal-500/20 overflow-hidden group hover:border-teal-500/40 hover:shadow-2xl hover:shadow-teal-500/10 transition-all duration-300 hover:-translate-y-2"
-              >
-                <div class="relative">
-                  <div
-                    class="h-48 bg-gradient-to-br from-teal-600 via-cyan-600 to-blue-700 flex items-center justify-center relative overflow-hidden"
-                  >
-                    <div
-                      class="absolute inset-0 bg-gradient-to-tr from-black/40 to-transparent"
-                    ></div>
-                    <i
-                      class="fas fa-water text-5xl text-white relative z-10 drop-shadow-lg"
-                    ></i>
-                    <div
-                      class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"
-                    ></div>
-                  </div>
-                  <div
-                    class="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-lg text-sm border border-white/20"
-                  >
-                    <i class="fas fa-clock mr-2 text-cyber-green"></i>02:48:33
-                  </div>
-                  <div
-                    class="absolute top-4 right-4 bg-teal-600/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm font-semibold border border-teal-400/30"
-                  >
-                    Oceanic
-                  </div>
-                </div>
-                <div class="p-6">
-                  <h3 class="font-bold text-xl mb-3">Deep Sea Masters</h3>
-                  <p class="text-gray-400 text-sm mb-6 line-clamp-2">
-                    Dive into the depths of competition in this underwater
-                    themed tournament.
-                  </p>
-                  <div class="flex items-center justify-between mb-6">
-                    <div
-                      class="bg-gradient-to-r from-teal-400 to-cyan-500 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg"
-                    >
-                      16,800 pts 🌊
-                    </div>
-                    <button
-                      class="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-500/80 hover:to-cyan-500/80 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-lg"
-                    >
-                      Join Tournament
-                    </button>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <div class="flex -space-x-2">
-                      <div
-                        class="w-8 h-8 bg-teal-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-cyan-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-blue-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-indigo-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-purple-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                    </div>
-                    <span class="text-sm text-gray-400 font-medium"
-                      >27/35 Slots</span
-                    >
-                  </div>
-                </div>
-              </div>
-
-              <!-- Tournament Card 8 -->
-              <div
-                class="bg-card-gradient rounded-2xl border border-violet-500/20 overflow-hidden group hover:border-violet-500/40 hover:shadow-2xl hover:shadow-violet-500/10 transition-all duration-300 hover:-translate-y-2"
-              >
-                <div class="relative">
-                  <div
-                    class="h-48 bg-gradient-to-br from-violet-600 via-purple-700 to-fuchsia-800 flex items-center justify-center relative overflow-hidden"
-                  >
-                    <div
-                      class="absolute inset-0 bg-gradient-to-tr from-black/40 to-transparent"
-                    ></div>
-                    <i
-                      class="fas fa-magic text-5xl text-white relative z-10 drop-shadow-lg"
-                    ></i>
-                    <div
-                      class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"
-                    ></div>
-                  </div>
-                  <div
-                    class="absolute top-4 left-4 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-lg text-sm border border-white/20"
-                  >
-                    <i class="fas fa-clock mr-2 text-cyber-green"></i>11:07:25
-                  </div>
-                  <div
-                    class="absolute top-4 right-4 bg-violet-600/80 backdrop-blur-sm px-3 py-1 rounded-lg text-sm font-semibold border border-violet-400/30"
-                  >
-                    Mystic
-                  </div>
-                </div>
-                <div class="p-6">
-                  <h3 class="font-bold text-xl mb-3">Arcane Legends</h3>
-                  <p class="text-gray-400 text-sm mb-6 line-clamp-2">
-                    Master the mystical arts and become a legend in this magical
-                    tournament.
-                  </p>
-                  <div class="flex items-center justify-between mb-6">
-                    <div
-                      class="bg-gradient-to-r from-violet-400 to-fuchsia-500 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-lg"
-                    >
-                      18,750 pts ✨
-                    </div>
-                    <button
-                      class="bg-gradient-to-r from-violet-500 to-fuchsia-600 hover:from-violet-500/80 hover:to-fuchsia-600/80 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 shadow-lg"
-                    >
-                      Join Tournament
-                    </button>
-                  </div>
-                  <div class="flex items-center justify-between">
-                    <div class="flex -space-x-2">
-                      <div
-                        class="w-8 h-8 bg-violet-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-purple-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-fuchsia-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-pink-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-rose-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                      <div
-                        class="w-8 h-8 bg-red-500 rounded-full border-2 border-darker-blue shadow-sm"
-                      ></div>
-                    </div>
-                    <span class="text-sm text-gray-400 font-medium"
-                      >42/60 Slots</span
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- FontAwesome for icons -->
-          <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-          />
-
-          <!-- Additional Content Section -->
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-            <!-- Premium Membership Card -->
-            <div
-              class="lg:col-span-2 bg-gradient-to-r from-cyber-purple/20 via-accent-blue/20 to-cyber-green/20 border border-accent-blue/30 rounded-2xl p-8 relative overflow-hidden"
-            >
-              <div
-                class="absolute inset-0 bg-gradient-to-br from-cyber-purple/10 to-accent-blue/10"
-              ></div>
-              <div class="relative z-10">
-                <div class="flex items-center space-x-3 mb-4">
-                  <i class="fas fa-crown text-2xl text-cyber-green"></i>
-                  <h3 class="text-2xl font-bold">Unlock Premium Features</h3>
-                </div>
-                <p class="text-gray-300 mb-6 text-lg">
-                  Get access to exclusive tournaments, advanced statistics, and
-                  premium rewards.
-                </p>
-                <div class="flex flex-wrap gap-4 mb-6">
-                  <div class="flex items-center space-x-2 text-sm">
-                    <i class="fas fa-check text-cyber-green"></i>
-                    <span>Exclusive Tournaments</span>
-                  </div>
-                  <div class="flex items-center space-x-2 text-sm">
-                    <i class="fas fa-check text-cyber-green"></i>
-                    <span>Advanced Analytics</span>
-                  </div>
-                  <div class="flex items-center space-x-2 text-sm">
-                    <i class="fas fa-check text-cyber-green"></i>
-                    <span>Priority Support</span>
-                  </div>
-                </div>
-                <button
-                  class="bg-gradient-to-r from-cyber-green to-accent-blue hover:from-cyber-green/80 hover:to-accent-blue/80 px-6 py-3 rounded-xl font-semibold text-black transition-all duration-200 shadow-lg"
-                >
-                  Upgrade Now
-                </button>
-              </div>
-            </div>
-
-            <!-- Statistics Card -->
-            <div
-              class="bg-card-gradient border border-accent-blue/20 rounded-2xl p-6"
-            >
-              <h3 class="text-xl font-bold mb-4">Your Stats</h3>
-              <div class="space-y-4">
-                <div class="flex justify-between items-center">
-                  <span class="text-gray-400">Tournaments Won</span>
-                  <span class="text-cyber-green font-bold">12</span>
-                </div>
-                <div class="flex justify-between items-center">
-                  <span class="text-gray-400">Total Matches</span>
-                  <span class="text-white font-bold">148</span>
-                </div>
-                <div class="flex justify-between items-center">
-                  <span class="text-gray-400">Win Rate</span>
-                  <span class="text-accent-blue font-bold">73%</span>
-                </div>
-                <div class="flex justify-between items-center">
-                  <span class="text-gray-400">Current Rank</span>
-                  <span class="text-cyber-purple font-bold">#247</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Recent Activity -->
-          <div
-            class="bg-card-gradient border border-accent-blue/20 rounded-2xl p-6 mb-8"
-          >
-            <div class="flex items-center justify-between mb-6">
-              <h3 class="text-xl font-bold">Recent Activity</h3>
-              <button
-                class="text-accent-blue hover:text-accent-blue/80 text-sm font-medium"
-              >
-                View All
-              </button>
-            </div>
-            <div class="space-y-4">
-              <div
-                class="flex items-center space-x-4 p-4 bg-darker-surface/50 rounded-xl border border-accent-blue/10 hover:border-accent-blue/20 transition-all duration-200"
-              >
-                <div
-                  class="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center shadow-lg"
-                >
-                  <i class="fas fa-trophy text-white"></i>
-                </div>
-                <div class="flex-1">
-                  <div class="font-medium">Won Winter Championship</div>
-                  <div class="text-sm text-gray-400">
-                    2 hours ago • Fortnite Tournament
-                  </div>
-                </div>
-                <div class="text-cyber-green text-sm font-medium">
-                  +1,500 pts
-                </div>
-              </div>
-
-              <div
-                class="flex items-center space-x-4 p-4 bg-darker-surface/50 rounded-xl border border-accent-blue/10 hover:border-accent-blue/20 transition-all duration-200"
-              >
-                <div
-                  class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full flex items-center justify-center shadow-lg"
-                >
-                  <i class="fas fa-gamepad text-white"></i>
-                </div>
-                <div class="flex-1">
-                  <div class="font-medium">Joined Valorant Tournament</div>
-                  <div class="text-sm text-gray-400">
-                    5 hours ago • 32 players registered
-                  </div>
-                </div>
-                <div
-                  class="text-accent-blue text-xs bg-accent-blue/20 px-2 py-1 rounded-full"
-                >
-                  Active
-                </div>
-              </div>
-
-              <div
-                class="flex items-center space-x-4 p-4 bg-darker-surface/50 rounded-xl border border-accent-blue/10 hover:border-accent-blue/20 transition-all duration-200"
-              >
-                <div
-                  class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center shadow-lg"
-                >
-                  <i class="fas fa-star text-white"></i>
-                </div>
-                <div class="flex-1">
-                  <div class="font-medium">Achieved Gold Rank</div>
-                  <div class="text-sm text-gray-400">
-                    1 day ago • Global Leaderboard
-                  </div>
-                </div>
-                <div class="text-yellow-400 text-sm font-medium">Rank #247</div>
-              </div>
-
-              <div
-                class="flex items-center space-x-4 p-4 bg-darker-surface/50 rounded-xl border border-accent-blue/10 hover:border-accent-blue/20 transition-all duration-200"
-              >
-                <div
-                  class="w-10 h-10 bg-gradient-to-br from-red-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg"
-                >
-                  <i class="fas fa-medal text-white"></i>
-                </div>
-                <div class="flex-1">
-                  <div class="font-medium">Completed Weekly Challenge</div>
-                  <div class="text-sm text-gray-400">
-                    2 days ago • Win 5 matches
-                  </div>
-                </div>
-                <div class="text-cyber-green text-sm font-medium">+250 pts</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Upcoming Tournaments Section -->
-          <div class="mb-8">
-            <div class="flex items-center justify-between mb-6">
-              <div>
-                <h2 class="text-2xl font-bold mb-2">UPCOMING TOURNAMENTS</h2>
-                <p class="text-gray-400">
-                  Don't miss these exciting competitions
-                </p>
-              </div>
-              <select
-                class="bg-darker-surface border border-accent-blue/20 rounded-lg px-4 py-2 text-white text-sm"
-              >
-                <option>This Week</option>
-                <option>This Month</option>
-                <option>All Upcoming</option>
-              </select>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <!-- Upcoming Tournament 1 -->
-              <div
-                class="bg-card-gradient rounded-xl border border-accent-blue/20 p-6 hover:border-accent-blue/40 transition-all duration-300"
-              >
-                <div class="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 class="font-bold text-lg mb-2">
-                      League of Legends Championship
-                    </h3>
-                    <div
-                      class="flex items-center space-x-4 text-sm text-gray-400"
-                    >
-                      <span class="flex items-center"
-                        ><i class="fas fa-calendar mr-2"></i>Dec 15, 2024</span
+                        class="bg-accent-blue/20 text-accent-blue px-3 py-1 rounded-lg text-sm font-semibold"
                       >
-                      <span class="flex items-center"
-                        ><i class="fas fa-clock mr-2"></i>18:00 UTC</span
-                      >
+                        {{ player.rank }}
+                      </div>
                     </div>
                   </div>
-                  <div
-                    class="bg-purple-600/20 text-purple-400 px-3 py-1 rounded-lg text-sm font-semibold"
+                </div>
+
+                <div class="text-center mt-6">
+                  <button
+                    class="text-accent-blue hover:text-accent-blue/80 text-sm font-medium"
                   >
-                    League
-                  </div>
+                    Load More Players
+                  </button>
                 </div>
-
-                <div class="flex items-center justify-between mb-4">
-                  <div class="text-2xl font-bold text-yellow-400">
-                    25,000 pts
-                  </div>
-                  <div class="text-sm text-gray-400">Prize Pool</div>
-                </div>
-
-                <div class="flex items-center justify-between mb-4">
-                  <div class="flex -space-x-2">
-                    <div
-                      class="w-6 h-6 bg-blue-500 rounded-full border-2 border-darker-blue"
-                    ></div>
-                    <div
-                      class="w-6 h-6 bg-red-500 rounded-full border-2 border-darker-blue"
-                    ></div>
-                    <div
-                      class="w-6 h-6 bg-green-500 rounded-full border-2 border-darker-blue"
-                    ></div>
-                    <span class="ml-2 text-sm text-gray-400">+47 more</span>
-                  </div>
-                  <span class="text-sm text-gray-400">50/64 slots</span>
-                </div>
-
-                <button
-                  class="w-full bg-gradient-to-r from-accent-blue to-cyan-500 hover:from-accent-blue/80 hover:to-cyan-500/80 px-4 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
-                >
-                  Register Now
-                </button>
               </div>
+            </TabsContent>
 
-              <!-- Upcoming Tournament 2 -->
+            <!-- Rules Tab -->
+            <TabsContent value="rules" class="mt-6">
               <div
-                class="bg-card-gradient rounded-xl border border-accent-blue/20 p-6 hover:border-accent-blue/40 transition-all duration-300"
+                class="bg-card-gradient border border-accent-blue/20 rounded-2xl p-6"
               >
-                <div class="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 class="font-bold text-lg mb-2">CS2 Winter Cup</h3>
-                    <div
-                      class="flex items-center space-x-4 text-sm text-gray-400"
-                    >
-                      <span class="flex items-center"
-                        ><i class="fas fa-calendar mr-2"></i>Dec 18, 2024</span
-                      >
-                      <span class="flex items-center"
-                        ><i class="fas fa-clock mr-2"></i>20:00 UTC</span
-                      >
-                    </div>
-                  </div>
+                <h2 class="text-2xl font-bold mb-6">Tournament Rules</h2>
+                <div class="space-y-4">
                   <div
-                    class="bg-orange-600/20 text-orange-400 px-3 py-1 rounded-lg text-sm font-semibold"
+                    v-for="(rule, index) in rules"
+                    :key="index"
+                    class="flex items-start space-x-4 p-4 bg-darker-surface/50 rounded-xl border border-accent-blue/10"
                   >
-                    CS2
+                    <div
+                      class="w-8 h-8 bg-gradient-to-br from-accent-blue to-cyber-purple rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0"
+                    >
+                      {{ index + 1 }}
+                    </div>
+                    <p class="text-gray-300 pt-1">{{ rule }}</p>
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between mb-4">
-                  <div class="text-2xl font-bold text-yellow-400">
-                    15,000 pts
+                <div
+                  class="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mt-6"
+                >
+                  <div class="flex items-start space-x-3">
+                    <i class="fas fa-exclamation-triangle text-red-500 mt-1"></i>
+                    <div>
+                      <div class="font-semibold text-red-400 mb-1">
+                        Important Warning
+                      </div>
+                      <div class="text-sm text-gray-300">
+                        Violation of any tournament rules may result in immediate
+                        disqualification and potential ban from future tournaments.
+                      </div>
+                    </div>
                   </div>
-                  <div class="text-sm text-gray-400">Prize Pool</div>
                 </div>
-
-                <div class="flex items-center justify-between mb-4">
-                  <div class="flex -space-x-2">
-                    <div
-                      class="w-6 h-6 bg-purple-500 rounded-full border-2 border-darker-blue"
-                    ></div>
-                    <div
-                      class="w-6 h-6 bg-pink-500 rounded-full border-2 border-darker-blue"
-                    ></div>
-                    <div
-                      class="w-6 h-6 bg-cyan-500 rounded-full border-2 border-darker-blue"
-                    ></div>
-                    <span class="ml-2 text-sm text-gray-400">+21 more</span>
-                  </div>
-                  <span class="text-sm text-gray-400">24/32 slots</span>
-                </div>
-
-                <button
-                  class="w-full bg-gradient-to-r from-accent-blue to-cyan-500 hover:from-accent-blue/80 hover:to-cyan-500/80 px-4 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
-                >
-                  Register Now
-                </button>
               </div>
-            </div>
-          </div>
+            </TabsContent>
 
-          <!-- Leaderboard Section -->
-          <div class="mb-8">
-            <div class="flex items-center justify-between mb-6">
-              <div>
-                <h2 class="text-2xl font-bold mb-2">TOP PLAYERS</h2>
-                <p class="text-gray-400">Global leaderboard rankings</p>
-              </div>
-              <div class="flex space-x-2">
-                <button
-                  class="bg-accent-blue text-white px-4 py-2 rounded-lg text-sm font-medium"
-                >
-                  Weekly
-                </button>
-                <button
-                  class="bg-darker-surface text-gray-400 hover:text-white px-4 py-2 rounded-lg text-sm font-medium"
-                >
-                  Monthly
-                </button>
-                <button
-                  class="bg-darker-surface text-gray-400 hover:text-white px-4 py-2 rounded-lg text-sm font-medium"
-                >
-                  All Time
-                </button>
-              </div>
-            </div>
-
-            <div
-              class="bg-card-gradient rounded-xl border border-accent-blue/20 overflow-hidden"
-            >
+            <!-- Prizes Tab -->
+            <TabsContent value="prizes" class="mt-6">
               <div
-                class="grid grid-cols-5 gap-4 p-4 bg-darker-surface/30 border-b border-accent-blue/10 text-sm font-semibold text-gray-400"
+                class="bg-card-gradient border border-accent-blue/20 rounded-2xl p-6"
               >
-                <div>Rank</div>
-                <div>Player</div>
-                <div>Points</div>
-                <div>Tournaments</div>
-                <div>Win Rate</div>
-              </div>
-
-              <div class="divide-y divide-accent-blue/10">
-                <div
-                  class="grid grid-cols-5 gap-4 p-4 hover:bg-accent-blue/5 transition-colors"
-                >
-                  <div class="flex items-center space-x-2">
+                <h2 class="text-2xl font-bold mb-6">Prize Distribution</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div
+                    v-for="(prize, index) in prizes"
+                    :key="index"
+                    class="bg-darker-surface/50 rounded-2xl p-6 border border-accent-blue/10 hover:border-accent-blue/30 transition-all duration-200 hover:scale-105"
+                  >
+                    <div class="flex items-center space-x-4 mb-4">
+                      <div
+                        class="w-16 h-16 rounded-full bg-gradient-to-br flex items-center justify-center shadow-lg"
+                        :class="prize.color"
+                      >
+                        <i :class="`fas fa-${prize.icon} text-2xl text-white`"></i>
+                      </div>
+                      <div>
+                        <div class="text-2xl font-bold">{{ prize.place }}</div>
+                        <div class="text-sm text-gray-400">Winner</div>
+                      </div>
+                    </div>
                     <div
-                      class="w-6 h-6 bg-gradient-to-r from-yellow-400 to-yellow-600 rounded text-black text-xs font-bold flex items-center justify-center"
+                      class="text-3xl font-bold bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent"
                     >
-                      1
+                      {{ prize.reward }}
                     </div>
                   </div>
-                  <div class="flex items-center space-x-3">
-                    <div
-                      class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full"
-                    ></div>
-                    <span class="font-medium">ProGamer_X</span>
-                  </div>
-                  <div class="flex items-center text-cyber-green font-bold">
-                    45,280
-                  </div>
-                  <div class="flex items-center">23</div>
-                  <div class="flex items-center">89%</div>
                 </div>
 
                 <div
-                  class="grid grid-cols-5 gap-4 p-4 hover:bg-accent-blue/5 transition-colors"
+                  class="bg-gradient-to-r from-cyber-purple/20 to-accent-blue/20 border border-accent-blue/30 rounded-xl p-6 mt-6"
                 >
-                  <div class="flex items-center space-x-2">
-                    <div
-                      class="w-6 h-6 bg-gradient-to-r from-gray-300 to-gray-400 rounded text-black text-xs font-bold flex items-center justify-center"
+                  <h3 class="font-semibold mb-2">Additional Rewards</h3>
+                  <p class="text-gray-300 text-sm mb-4">
+                    All participants will receive participation badges and special
+                    in-game items. Top 8 players will receive exclusive tournament
+                    merchandise.
+                  </p>
+                  <div class="flex flex-wrap gap-2">
+                    <span
+                      class="bg-white/10 border border-white/20 px-3 py-1 rounded-lg text-sm"
+                      ><i class="fas fa-medal mr-2"></i>Participation Badge</span
                     >
-                      2
-                    </div>
-                  </div>
-                  <div class="flex items-center space-x-3">
-                    <div
-                      class="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full"
-                    ></div>
-                    <span class="font-medium">SkillMaster</span>
-                  </div>
-                  <div class="flex items-center text-cyber-green font-bold">
-                    42,150
-                  </div>
-                  <div class="flex items-center">19</div>
-                  <div class="flex items-center">84%</div>
-                </div>
-
-                <div
-                  class="grid grid-cols-5 gap-4 p-4 hover:bg-accent-blue/5 transition-colors"
-                >
-                  <div class="flex items-center space-x-2">
-                    <div
-                      class="w-6 h-6 bg-gradient-to-r from-orange-400 to-orange-600 rounded text-black text-xs font-bold flex items-center justify-center"
+                    <span
+                      class="bg-white/10 border border-white/20 px-3 py-1 rounded-lg text-sm"
+                      ><i class="fas fa-gift mr-2"></i>In-Game Items</span
                     >
-                      3
-                    </div>
-                  </div>
-                  <div class="flex items-center space-x-3">
-                    <div
-                      class="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full"
-                    ></div>
-                    <span class="font-medium">Champion_2024</span>
-                  </div>
-                  <div class="flex items-center text-cyber-green font-bold">
-                    38,920
-                  </div>
-                  <div class="flex items-center">21</div>
-                  <div class="flex items-center">76%</div>
-                </div>
-
-                <div
-                  class="grid grid-cols-5 gap-4 p-4 hover:bg-accent-blue/5 transition-colors bg-accent-blue/10"
-                >
-                  <div class="flex items-center space-x-2">
-                    <div
-                      class="w-6 h-6 bg-gradient-to-r from-accent-blue to-cyan-500 rounded text-white text-xs font-bold flex items-center justify-center"
+                    <span
+                      class="bg-white/10 border border-white/20 px-3 py-1 rounded-lg text-sm"
+                      ><i class="fas fa-tshirt mr-2"></i>Exclusive Merch</span
                     >
-                      247
-                    </div>
                   </div>
-                  <div class="flex items-center space-x-3">
-                    <div
-                      class="w-8 h-8 bg-gradient-to-br from-cyber-purple to-pink-600 rounded-full"
-                    ></div>
-                    <span class="font-medium">Elite Gamer (You)</span>
-                    <i class="fas fa-crown text-cyber-green text-xs"></i>
-                  </div>
-                  <div class="flex items-center text-cyber-green font-bold">
-                    18,450
-                  </div>
-                  <div class="flex items-center">12</div>
-                  <div class="flex items-center">73%</div>
                 </div>
               </div>
-
-              <div class="p-4 text-center bg-darker-surface/20">
-                <button
-                  class="text-accent-blue hover:text-accent-blue/80 text-sm font-medium"
-                >
-                  View Full Leaderboard
-                </button>
-              </div>
-            </div>
-          </div>
+            </TabsContent>
+          </TabsRoot>
         </div>
+      </main>
 
-        <!-- Footer -->
-        <footer class="bg-darker-blue/50 border-t border-accent-blue/20 mt-16">
-          <div class="max-w-7xl mx-auto px-6 py-12">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-              <div class="col-span-1 md:col-span-2">
-                <div class="flex items-center space-x-3 mb-4">
-                  <div
-                    class="w-10 h-10 bg-gradient-to-br from-accent-blue to-cyber-purple rounded-xl flex items-center justify-center"
-                  >
-                    <i class="fas fa-gamepad text-white text-lg"></i>
-                  </div>
-                  <div
-                    class="text-xl font-bold bg-gradient-to-r from-accent-blue to-cyber-green bg-clip-text text-transparent"
-                  >
-                    Elite Gamer
-                  </div>
-                </div>
-                <p class="text-gray-400 mb-6 max-w-md">
-                  The ultimate destination for competitive gaming. Join
-                  tournaments, climb leaderboards, and compete with the best
-                  players worldwide.
-                </p>
-                <div class="flex space-x-4">
-                  <a
-                    href="#"
-                    class="w-10 h-10 bg-accent-blue/20 hover:bg-accent-blue/40 rounded-lg flex items-center justify-center transition-colors"
-                  >
-                    <i class="fab fa-discord text-accent-blue"></i>
-                  </a>
-                  <a
-                    href="#"
-                    class="w-10 h-10 bg-accent-blue/20 hover:bg-accent-blue/40 rounded-lg flex items-center justify-center transition-colors"
-                  >
-                    <i class="fab fa-twitter text-accent-blue"></i>
-                  </a>
-                  <a
-                    href="#"
-                    class="w-10 h-10 bg-accent-blue/20 hover:bg-accent-blue/40 rounded-lg flex items-center justify-center transition-colors"
-                  >
-                    <i class="fab fa-youtube text-accent-blue"></i>
-                  </a>
-                  <a
-                    href="#"
-                    class="w-10 h-10 bg-accent-blue/20 hover:bg-accent-blue/40 rounded-lg flex items-center justify-center transition-colors"
-                  >
-                    <i class="fab fa-twitch text-accent-blue"></i>
-                  </a>
-                </div>
-              </div>
+      <!-- Join Tournament Dialog using Radix UI -->
+      <DialogRoot v-model:open="showJoinDialog">
+        <DialogPortal>
+          <DialogOverlay
+            class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+          />
+          <DialogContent
+            class="fixed left-[50%] top-[50%] z-50 w-full max-w-lg translate-x-[-50%] translate-y-[-50%] bg-card-gradient border border-accent-blue/30 rounded-2xl p-6 shadow-2xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+          >
+            <DialogTitle class="text-2xl font-bold mb-4"
+              >Join Tournament</DialogTitle
+            >
+            <DialogDescription class="text-gray-400 mb-6">
+              You're about to register for the Winter 2025 Championship. Please
+              confirm your participation.
+            </DialogDescription>
 
-              <div>
-                <h3 class="font-semibold mb-4">Platform</h3>
-                <div class="space-y-2">
-                  <a
-                    href="#"
-                    class="block text-gray-400 hover:text-white transition-colors"
-                    >Tournaments</a
-                  >
-                  <a
-                    href="#"
-                    class="block text-gray-400 hover:text-white transition-colors"
-                    >Leaderboards</a
-                  >
-                  <a
-                    href="#"
-                    class="block text-gray-400 hover:text-white transition-colors"
-                    >Live Streams</a
-                  >
-                  <a
-                    href="#"
-                    class="block text-gray-400 hover:text-white transition-colors"
-                    >News & Updates</a
-                  >
+            <div
+              class="bg-darker-surface/50 border border-accent-blue/20 rounded-xl p-4 mb-6"
+            >
+              <div class="space-y-3">
+                <div class="flex justify-between">
+                  <span class="text-gray-400">Tournament</span>
+                  <span class="font-medium">{{ tournamentInfo.name }}</span>
                 </div>
-              </div>
-
-              <div>
-                <h3 class="font-semibold mb-4">Support</h3>
-                <div class="space-y-2">
-                  <a
-                    href="#"
-                    class="block text-gray-400 hover:text-white transition-colors"
-                    >Help Center</a
-                  >
-                  <a
-                    href="#"
-                    class="block text-gray-400 hover:text-white transition-colors"
-                    >Contact Us</a
-                  >
-                  <a
-                    href="#"
-                    class="block text-gray-400 hover:text-white transition-colors"
-                    >Bug Reports</a
-                  >
-                  <a
-                    href="#"
-                    class="block text-gray-400 hover:text-white transition-colors"
-                    >Community</a
-                  >
+                <div class="flex justify-between">
+                  <span class="text-gray-400">Start Date</span>
+                  <span class="font-medium">{{ tournamentInfo.startDate }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-400">Entry Fee</span>
+                  <span class="font-medium text-cyber-green">Free</span>
                 </div>
               </div>
             </div>
 
             <div
-              class="border-t border-accent-blue/20 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center"
+              class="bg-accent-blue/10 border border-accent-blue/30 rounded-lg p-4 mb-6"
             >
-              <p class="text-gray-400 text-sm">
-                &copy; 2024 Elite Gamer. All rights reserved.
-              </p>
-              <div class="flex space-x-6 mt-4 md:mt-0">
-                <a
-                  href="#"
-                  class="text-gray-400 hover:text-white text-sm transition-colors"
-                  >Privacy Policy</a
-                >
-                <a
-                  href="#"
-                  class="text-gray-400 hover:text-white text-sm transition-colors"
-                  >Terms of Service</a
-                >
-                <a
-                  href="#"
-                  class="text-gray-400 hover:text-white text-sm transition-colors"
-                  >Cookie Policy</a
-                >
+              <div class="flex items-start space-x-3">
+                <i class="fas fa-info-circle text-accent-blue mt-1"></i>
+                <div class="text-sm text-gray-300">
+                  By joining this tournament, you agree to follow all tournament
+                  rules and guidelines. Make sure you're available on the scheduled
+                  dates.
+                </div>
               </div>
             </div>
-          </div>
-        </footer>
-      </main>
+
+            <div class="flex gap-3">
+              <DialogClose
+                class="flex-1 bg-darker-surface hover:bg-darker-surface/70 border border-accent-blue/20 px-6 py-3 rounded-xl font-medium transition-all duration-200"
+              >
+                Cancel
+              </DialogClose>
+              <button
+                class="flex-1 bg-gradient-to-r from-cyber-green to-accent-blue hover:from-cyber-green/80 hover:to-accent-blue/80 px-6 py-3 rounded-xl font-bold text-black transition-all duration-200 shadow-lg"
+                @click="showJoinDialog = false"
+              >
+                Confirm Registration
+              </button>
+            </div>
+
+            <DialogClose
+              class="absolute right-4 top-4 rounded-lg p-2 hover:bg-white/10 transition-colors"
+            >
+              <i class="fas fa-times text-gray-400"></i>
+            </DialogClose>
+          </DialogContent>
+        </DialogPortal>
+      </DialogRoot>
+
+      <!-- FontAwesome for icons -->
+      <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      />
     </body>
   </ClientOnly>
 </template>
@@ -1630,6 +777,6 @@ body {
   background: linear-gradient(180deg, #061322 0%, #071022 30%, #0d1624 100%);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-weight: 400;
+  font-family: "IBM Plex Sans", sans-serif;
 }
 </style>

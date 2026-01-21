@@ -2,6 +2,7 @@ import {
   ArrowRight,
   Check,
   CheckIcon,
+  Copy,
   DollarSign,
   Globe,
   Info,
@@ -17,6 +18,8 @@ import {
 } from "lucide-react";
 import { Checkbox, Dialog, Tabs } from "radix-ui";
 import { SettingBrackets } from "./brackets";
+import RoundSelect from "./round-select";
+import { FeeTable } from "./fee-table";
 
 export const Setting = () => {
   return (
@@ -50,8 +53,11 @@ export const Setting = () => {
                 </div>
               </div>
             </div>
-            <Dialog.Close className="p-2 hover:bg-white/5 rounded-xl text-slate-500 hover:text-white transition-all">
-              <X className="w-5 h-5" />
+            <Dialog.Close
+              className="p-1 rounded-lg hover:bg-white/5 text-slate-500 hover:text-white transition-all"
+              asChild
+            >
+              <X className="w-6 h-6 text-white stroke-[4] hover:cursor-pointer" />
             </Dialog.Close>
           </div>
 
@@ -75,6 +81,7 @@ export const Setting = () => {
                 { id: "bracket", label: "Nhánh đấu và thể thức", icon: Layers },
                 { id: "payment", label: "Lệ phí giải", icon: DollarSign },
                 { id: "privacy", label: "Quyền hiển thị", icon: Shield },
+                { id: "users", label: "Danh sách cơ thủ", icon: Users },
               ].map((tab) => (
                 <Tabs.Trigger
                   key={tab.id}
@@ -116,7 +123,7 @@ export const Setting = () => {
                 value="general"
                 className="p-10 space-y-8 animate-in fade-in slide-in-from-right-2 outline-none"
               >
-                <div className="max-w-2xl space-y-6">
+                <div className="space-y-6">
                   <h3 className="text-xs font-black text-blue-500 uppercase tracking-widest flex items-center gap-2">
                     <div className="w-1 h-3 bg-blue-600 rounded-full" /> Thông
                     tin cơ bản
@@ -153,6 +160,22 @@ export const Setting = () => {
                         />
                       </div>
                     </div>
+                    <div className="space-y-2">
+                      <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                        Link giải đấu
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          className="w-full px-4 py-3 bg-[#151829] border border-slate-800 rounded-lg text-sm text-white focus:border-blue-500/50 outline-none transition-all placeholder:text-slate-700"
+                          placeholder="Nhập tên giải..."
+                          value="https://google.com"
+                        />
+                        <button className="inline-flex !bg-[#151829] items-center gap-2 border border-accent-blue/20 rounded-lg px-3 py-2 text-white !text-sm">
+                          <Copy className="h-4 w-4" /> Copy
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </Tabs.Content>
@@ -164,6 +187,15 @@ export const Setting = () => {
               >
                 <div className="flex justify-between items-center">
                   <h3 className="text-xs font-black text-blue-500 uppercase tracking-widest flex items-center gap-2">
+                    <div className="w-1 h-3 bg-blue-600 rounded-full" /> Thể
+                    thức
+                  </h3>
+                </div>
+                <div className="bg-[#070b16] border border-blue-900/20 rounded-xl overflow-x-auto thin-scroll relative py-2 px-4 text-white">
+                  Nhánh thắng nhánh thua - <RoundSelect /> loại trực tiếp
+                </div>
+                <div className="flex justify-between items-center">
+                  <h3 className="text-xs font-black text-blue-500 uppercase tracking-widest flex items-center gap-2">
                     <div className="w-1 h-3 bg-blue-600 rounded-full" /> Cấu
                     trúc nhánh đấu
                   </h3>
@@ -171,7 +203,7 @@ export const Setting = () => {
                     Double Elim - 8 Teams
                   </span>
                 </div>
-                <div className="flex-1 bg-[#070b16] border border-blue-900/20 rounded-xl p-6 overflow-x-auto thin-scroll relative ">
+                <div className="flex-1 bg-[#070b16] border border-blue-900/20 rounded-xl p-6 overflow-x-auto thin-scroll relative">
                   <SettingBrackets />
                 </div>
               </Tabs.Content>
@@ -181,7 +213,7 @@ export const Setting = () => {
                 value="payment"
                 className="p-10 animate-in fade-in slide-in-from-right-2 outline-none"
               >
-                <div className="max-w-xl space-y-6">
+                <div className="space-y-6">
                   <h3 className="text-xs font-black text-blue-500 uppercase tracking-widest flex items-center gap-2">
                     <div className="w-1 h-3 bg-blue-600 rounded-full" /> Tài
                     chính & Lệ phí
@@ -202,7 +234,7 @@ export const Setting = () => {
                         {
                           id: "p1",
                           label: "Quản lý lệ phí tự động",
-                          desc: "Khi chọn tính năng này, GDVN sẽ kiểm soát lệ phí giúp cho bạn. ",
+                          desc: "Khi chọn tính năng này, GDVN sẽ kiểm soát lệ phí giúp cho bạn thông qua MoMo . ",
                         },
                         {
                           id: "p2",
@@ -244,12 +276,12 @@ export const Setting = () => {
                 value="privacy"
                 className="p-10 animate-in fade-in slide-in-from-right-2 outline-none"
               >
-                <div className="max-w-2xl space-y-6">
+                <div className="space-y-6">
                   <h3 className="text-xs font-black text-blue-500 uppercase tracking-widest flex items-center gap-2">
                     <div className="w-1 h-3 bg-blue-600 rounded-full" /> Quyền
                     hiển thị
                   </h3>
-                  <div className="grid grid-cols-1 gap-3">
+                  <div className="grid grid-cols-3 gap-3">
                     {[
                       {
                         id: "v1",
@@ -260,13 +292,13 @@ export const Setting = () => {
                       {
                         id: "v2",
                         label: "Nội bộ (Internal)",
-                        desc: "Cơ thủ tham gia mới có quyền xem nhánh.",
+                        desc: "Ban tổ chức và cơ thủ tham gia mới có quyền xem nhánh.",
                         icon: Users,
                       },
                       {
                         id: "v3",
                         label: "Công khai (Public)",
-                        desc: "Hiển thị công khai trên toàn hệ thống.",
+                        desc: "Hiển thị công khai với tất cả mọi người.",
                         icon: Globe,
                       },
                     ].map((item) => (
@@ -296,6 +328,12 @@ export const Setting = () => {
                     ))}
                   </div>
                 </div>
+              </Tabs.Content>
+              <Tabs.Content
+                value="users"
+                className="p-10 animate-in fade-in slide-in-from-right-2 outline-none"
+              >
+                <FeeTable />
               </Tabs.Content>
             </div>
           </Tabs.Root>
