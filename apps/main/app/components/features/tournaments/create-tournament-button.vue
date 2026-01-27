@@ -1,183 +1,277 @@
-<script setup>
-import { ref } from "vue";
+<template>
+  <div class="min-h-screen bg-[#0B0E1A] text-white">
+    <!-- Fixed Header -->
+    <header
+      class="fixed top-0 left-0 right-0 h-16 bg-[#0B1224]/95 backdrop-blur-md border-b border-cyan-500/20 z-50 px-4"
+    >
+      <div class="h-full flex items-center justify-between max-w-full">
+        <!-- Logo -->
+        <div class="flex items-center gap-3">
+          <button
+            @click="toggleSidebar"
+            class="lg:hidden p-2 hover:bg-cyan-500/10 rounded-lg transition-colors"
+          >
+            <Icon icon="lucide:menu" class="w-5 h-5 text-cyan-400" />
+          </button>
+          <div
+            class="w-10 h-10 bg-gradient-to-br from-cyan-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-cyan-500/50"
+          >
+            <Icon icon="lucide:trophy" class="w-5 h-5 text-white" />
+          </div>
+          <div class="hidden sm:block">
+            <div
+              class="text-lg font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent"
+            >
+              Elite Gamer
+            </div>
+            <div class="text-[10px] text-gray-400 uppercase tracking-wider">
+              Tournament Platform
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-2">
+          <button
+            class="relative p-2 hover:bg-cyan-500/10 rounded-lg transition-colors hidden md:flex"
+          >
+            <Icon icon="lucide:bell" class="w-5 h-5 text-gray-300" />
+            <span
+              v-if="notificationCount > 0"
+              class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"
+            ></span>
+          </button>
+          <button
+            class="p-2 hover:bg-cyan-500/10 rounded-lg transition-colors hidden md:flex"
+          >
+            <Icon icon="lucide:star" class="w-5 h-5 text-gray-300" />
+          </button>
+          <div
+            class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center"
+          >
+            <Icon icon="lucide:user" class="w-4 h-4 text-white" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar Desktop -->
+    <aside
+      class="hidden lg:block fixed left-0 top-16 bottom-0 w-64 bg-[#0B1224]/50 border-r border-cyan-500/10 z-40"
+    >
+      <nav class="p-4 space-y-2">
+        <NuxtLink
+          v-for="item in menuItems"
+          :key="item.path"
+          :to="item.path"
+          class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all group"
+          :class="
+            $route.path === item.path
+              ? 'bg-gradient-to-r from-cyan-500/20 to-purple-500/20 text-white border border-cyan-500/30'
+              : 'text-gray-400 hover:bg-cyan-500/10 hover:text-white'
+          "
+        >
+          <Icon
+            :icon="item.icon"
+            class="w-5 h-5 transition-colors"
+            :class="
+              $route.path === item.path ? 'text-cyan-400' : 'text-gray-400'
+            "
+          />
+          <span class="text-sm font-medium">{{ item.label }}</span>
+        </NuxtLink>
+      </nav>
+    </aside>
+
+    <!-- Mobile Drawer -->
+    <DialogRoot v-model:open="sidebarOpen">
+      <DialogPortal>
+        <DialogOverlay
+          class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 lg:hidden"
+        />
+        <DialogContent
+          class="fixed left-0 top-0 bottom-0 w-80 bg-[#0B1224] border-r border-cyan-500/20 z-50 lg:hidden pt-20 overflow-y-auto"
+        >
+          <div class="p-4">
+            <!-- User Info -->
+            <div class="flex items-center gap-3 mb-6 p-4 bg-cyan-500/5 rounded-lg border border-cyan-500/10">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full flex items-center justify-center"
+              >
+                <Icon icon="lucide:user" class="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <div class="text-white font-semibold">{{ user.name }}</div>
+                <div class="text-gray-400 text-sm">{{ user.title }}</div>
+              </div>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <nav class="space-y-2">
+              <NuxtLink
+                v-for="item in menuItems"
+                :key="item.path"
+                :to="item.path"
+                @click="sidebarOpen = false"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg transition-all"
+                :class="
+                  $route.path === item.path
+                    ? 'bg-gradient-to-r from-cyan-500/20 to-purple-500/20 text-white border border-cyan-500/30'
+                    : 'text-gray-400 hover:bg-cyan-500/10 hover:text-white'
+                "
+              >
+                <Icon
+                  :icon="item.icon"
+                  class="w-5 h-5"
+                  :class="
+                    $route.path === item.path ? 'text-cyan-400' : 'text-gray-400'
+                  "
+                />
+                <span class="text-sm font-medium">{{ item.label }}</span>
+              </NuxtLink>
+            </nav>
+
+            <!-- Mobile Actions -->
+            <div class="mt-6 space-y-2">
+              <button
+                class="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-gray-400 hover:bg-cyan-500/10 hover:text-white transition-all"
+              >
+                <Icon icon="lucide:bell" class="w-5 h-5" />
+                <span class="text-sm">Notifications</span>
+                <span
+                  v-if="notificationCount > 0"
+                  class="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full"
+                >
+                  {{ notificationCount }}
+                </span>
+              </button>
+              <button
+                class="flex items-center gap-3 w-full px-4 py-3 rounded-lg text-gray-400 hover:bg-cyan-500/10 hover:text-white transition-all"
+              >
+                <Icon icon="lucide:star" class="w-5 h-5" />
+                <span class="text-sm">Favorites</span>
+              </button>
+            </div>
+          </div>
+        </DialogContent>
+      </DialogPortal>
+    </DialogRoot>
+
+    <!-- Main Content -->
+    <main class="lg:ml-64 pt-16 min-h-screen">
+      <div class="p-6">
+        <!-- Page Title -->
+        <div class="mb-6">
+          <div class="flex items-center gap-4 mb-2">
+            <div
+              class="w-1.5 h-12 bg-gradient-to-b from-cyan-500 to-purple-600 rounded-full shadow-[0_0_10px_rgba(6,182,212,0.5)]"
+            ></div>
+            <div>
+              <h1
+                class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-white via-cyan-400 to-purple-400 bg-clip-text text-transparent"
+              >
+                Quản lý giải đấu
+              </h1>
+              <p
+                class="text-[10px] text-gray-500 uppercase tracking-[0.3em] font-bold mt-1 opacity-70"
+              >
+                Tournament Management / Live Statistics
+              </p>
+            </div>
+          </div>
+          <div
+            class="h-px bg-gradient-to-r from-cyan-500/20 via-purple-500/20 to-transparent"
+          ></div>
+        </div>
+
+        <!-- Content Slot -->
+        <slot />
+      </div>
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { Icon } from "@iconify/vue";
 import {
   DialogRoot,
-  DialogTrigger,
   DialogPortal,
   DialogOverlay,
   DialogContent,
-  DialogTitle,
-  DialogDescription,
-  DialogClose,
 } from "radix-vue";
-// Giả định bro đã install @iconify/vue hoặc đã có component Icon global
-import { Icon } from "@iconify/vue";
-import { useClipboard } from "@vueuse/core";
 
-const open = ref(false);
+// Reactive state
+const sidebarOpen = ref(false);
+const notificationCount = ref(3);
 
-const form = ref({ 
-  name: "",
-  type: "knockout",
-  players: 16,
-  startDate: "",
+const user = ref({
+  name: "Elite Gamer",
+  title: "Pro Player",
 });
 
-const handleSubmit = () => {
-  console.log("Tạo giải đấu:", form.value);
-  open.value = false;
+const menuItems = [
+  {
+    path: "/admin/tournaments",
+    label: "Giải đấu",
+    icon: "lucide:trophy",
+  },
+  {
+    path: "/admin/ladder",
+    label: "Bảng xếp hạng",
+    icon: "lucide:layout-dashboard",
+  },
+  {
+    path: "/admin/brackets",
+    label: "Nhánh đấu",
+    icon: "lucide:layers",
+  },
+  {
+    path: "/admin/players",
+    label: "Cơ thủ",
+    icon: "lucide:users",
+  },
+  {
+    path: "/admin/archive",
+    label: "Lưu trữ",
+    icon: "lucide:archive",
+  },
+  {
+    path: "/admin/settings",
+    label: "Cài đặt",
+    icon: "lucide:settings",
+  },
+];
+
+const toggleSidebar = () => {
+  sidebarOpen.value = !sidebarOpen.value;
 };
 
-const { copy, copied, isSupported } = useClipboard();
+// Close sidebar on route change
+const route = useRoute();
+watch(
+  () => route.path,
+  () => {
+    sidebarOpen.value = false;
+  }
+);
 </script>
 
-<template>
-  <DialogRoot v-model:open="open">
-    <DialogTrigger
-      class="inline-flex !bg-[#151829] items-center gap-2 border border-blue-500/20 rounded-lg px-3 py-2 text-white !text-sm my-2 transition-all duration-300 ease-out hover:border-blue-500/50 hover:bg-[#1c213a] hover:scale-[1.02] hover:shadow-[0_0_15px_rgba(59,130,246,0.2)] active:scale-[0.98] group cursor-pointer"
-    >
-      <Icon
-        icon="lucide:plus-circle"
-        class="w-4 h-4 text-blue-400 group-hover:rotate-90 transition-transform duration-300"
-      />
-      <span>Tạo giải đấu mới</span>
-    </DialogTrigger>
+<style scoped>
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
 
-    <DialogPortal>
-      <DialogOverlay
-        class="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm animate-fade-in"
-      />
+::-webkit-scrollbar-track {
+  background: rgba(6, 182, 212, 0.05);
+}
 
-      <DialogContent
-        class="fixed left-[50%] top-[50%] z-[101] w-[95%] max-w-lg translate-x-[-50%] translate-y-[-50%] bg-[#0B1224] border border-blue-900/30 rounded-2xl shadow-2xl outline-none overflow-hidden animate-zoom-in"
-      >
-        <div
-          class="p-4 border-b border-blue-900/20 bg-gradient-to-r from-blue-900/10 to-transparent flex justify-between items-center"
-        >
-          <div class="flex items-center gap-3">
-            <div
-              class="p-2 bg-blue-600/10 rounded-lg border border-blue-500/20"
-            >
-              <Icon icon="lucide:trophy" class="w-5 h-5 text-blue-400" />
-            </div>
-            <div class="flex flex-col gap-0.5">
-              <div class="flex items-center gap-2">
-                <DialogTitle
-                  class="text-base font-black text-white uppercase tracking-tight"
-                >
-                  Thiết lập giải đấu
-                </DialogTitle>
-              </div>
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.6), rgba(139, 92, 246, 0.6));
+  border-radius: 4px;
+}
 
-              <DialogDescription
-                class="text-[9px] text-slate-500 uppercase tracking-[0.2em] font-bold"
-              >
-                Tournament Management System
-              </DialogDescription>
-            </div>
-          </div>
-          <DialogClose
-            class="p-1 hover:bg-white/5 rounded-md text-slate-500 hover:text-white transition-all"
-          >
-            <Icon icon="lucide:x" class="w-5 h-5" />
-          </DialogClose>
-        </div>
-
-        <form @submit.prevent="handleSubmit" class="p-4 space-y-4">
-          <div class="space-y-1.5">
-            <label
-              class="text-[9px] font-black text-blue-500 uppercase tracking-widest flex items-center gap-1.5"
-            >
-              <Icon icon="lucide:target" class="w-3 h-3" /> Tên giải đấu
-            </label>
-            <input
-              v-model="form.name"
-              type="text"
-              placeholder="Vd: World Cup Hanoi 2026..."
-              class="w-full bg-[#151829] border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-blue-500/50 transition-all placeholder:text-slate-700"
-              required
-            />
-          </div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <div class="space-y-1.5">
-              <label
-                class="text-[9px] font-black text-blue-500 uppercase tracking-widest flex items-center gap-1.5"
-              >
-                <Icon icon="lucide:rocket" class="w-3 h-3" /> Thể thức
-              </label>
-              <div class="relative">
-                <select
-                  v-model="form.type"
-                  class="w-full bg-[#151829] border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-blue-500/50 appearance-none cursor-pointer"
-                >
-                  <option value="knockout">Knockout</option>
-                  <option value="roundrobin">Vòng tròn</option>
-                  <option value="double">Nhánh thắng/thua</option>
-                </select>
-                <Icon
-                  icon="lucide:chevron-down"
-                  class="absolute right-3 top-2.5 w-4 h-4 text-slate-500 pointer-events-none"
-                />
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <label
-                class="text-[9px] font-black text-blue-500 uppercase tracking-widest flex items-center gap-1.5"
-              >
-                <Icon icon="lucide:users" class="w-3 h-3" /> Số lượng
-              </label>
-              <input
-                v-model="form.players"
-                type="number"
-                class="w-full bg-[#151829] border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-blue-500/50"
-              />
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <label
-              class="text-[9px] font-black text-blue-500 uppercase tracking-widest flex items-center gap-1.5"
-            >
-              <Icon icon="lucide:calendar" class="w-3 h-3" /> Ngày khởi tranh
-            </label>
-            <input
-              v-model="form.startDate"
-              type="date"
-              class="w-full bg-[#151829] border border-slate-800 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-blue-500/50 [color-scheme:dark]"
-              required
-            />
-          </div>
-
-          <div class="flex items-center gap-1.5 px-1 opacity-70">
-            <Icon icon="lucide:info" class="w-3 h-3 text-blue-400" />
-            <span class="text-[9px] text-slate-500 italic font-medium">
-              Tất cả thông tin trên đều có thể thay đổi sau khi giải đấu được
-              tạo.
-            </span>
-          </div>
-
-          <div class="pt-2 flex gap-3">
-            <DialogClose as-child>
-              <button
-                type="button"
-                class="flex-1 px-4 py-2 rounded-lg border border-slate-800 text-slate-500 text-[10px] font-black hover:bg-white/5 transition-all uppercase"
-              >
-                Hủy
-              </button>
-            </DialogClose>
-            <button
-              type="submit"
-              class="flex-[2] px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-black rounded-lg shadow-lg shadow-blue-900/40 transition-all uppercase tracking-widest"
-            >
-              Xác nhận tạo giải
-            </button>
-          </div>
-        </form>
-      </DialogContent>
-    </DialogPortal>
-  </DialogRoot>
-</template>
-
-<!-- uôn -->
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.8), rgba(139, 92, 246, 0.8));
+}
+</style>

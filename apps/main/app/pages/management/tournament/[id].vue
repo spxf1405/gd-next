@@ -53,7 +53,7 @@ watch([width, height], () => {
 </script>
 
 <template>
-  <NuxtLayout name="admin">
+  <NuxtLayout name="no-side-admin">
     <div ref="el" class="h-full">
       <CollapsibleRoot v-model:open="open">
         <div class="flex justify-between items-center">

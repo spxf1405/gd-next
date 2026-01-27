@@ -1,433 +1,396 @@
-<template>
-  <div
-    class="min-h-screen flex items-center justify-center p-8 relative font-sans text-white overflow-x-hidden antialiased bg-hero-gradient"
-  >
-    <!-- Grid Pattern Background -->
-    <div
-      class="absolute inset-0 opacity-50 bg-[linear-gradient(rgba(0,255,136,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,136,0.03)_1px,transparent_1px)] bg-[length:50px_50px]"
-    ></div>
-
-    <!-- Floating Particles -->
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-      <div
-        v-for="particle in particles"
-        :key="particle.id"
-        class="absolute rounded-full animate-pulse"
-        :style="{
-          left: particle.x + '%',
-          top: particle.y + '%',
-          width: particle.size + 'px',
-          height: particle.size + 'px',
-          background: particle.color,
-          animationDelay: particle.delay + 's',
-          animationDuration: particle.duration + 's',
-        }"
-      ></div>
-    </div>
-
-    <!-- Login Card -->
-    <div class="relative w-full max-w-md z-10">
-      <!-- Glow Border Effect -->
-      <div
-        class="absolute -inset-0.5 rounded-3xl opacity-60 blur-xl animate-pulse bg-gradient-to-r from-cyber-green via-accent-blue to-cyber-purple"
-      ></div>
-
-      <div
-        class="relative bg-card-gradient rounded-3xl p-12 shadow-2xl backdrop-blur-3xl border border-accent-blue/30"
-      >
-        <!-- Header -->
-        <div class="text-center mb-10">
-          <div
-            class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-accent-blue to-cyber-purple rounded-2xl mb-6 relative overflow-hidden shadow-lg shadow-accent-blue/30"
-          >
-            <div
-              class="absolute inset-0 -translate-x-full animate-pulse bg-gradient-to-r from-transparent via-white/30 to-transparent duration-[3s]"
-            ></div>
-            <i class="fas fa-gamepad text-3xl text-white relative z-10"></i>
-          </div>
-
-          <h1
-            class="text-4xl font-bold mb-2 bg-gradient-to-r from-white to-accent-blue bg-clip-text text-transparent tracking-tight"
-          >
-            {{ isLogin ? "WELCOME BACK" : "JOIN THE GRID" }}
-          </h1>
-
-          <p class="text-accent-blue text-base opacity-80">
-            {{
-              isLogin
-                ? "Access your neural interface"
-                : "Initialize your connection"
-            }}
-          </p>
-        </div>
-
-        <!-- Success/Error Messages -->
-        <div
-          v-if="successMessage"
-          class="mb-6 p-4 rounded-xl text-center text-sm border border-cyber-green bg-gradient-to-r from-cyber-green/10 to-accent-blue/10 text-cyber-green"
-        >
-          <i class="fas fa-check-circle mr-2"></i>{{ successMessage }}
-        </div>
-
-        <div
-          v-if="errorMessage"
-          class="mb-6 p-4 rounded-xl text-center text-sm border border-red-500 bg-gradient-to-r from-red-500/10 to-red-600/10 text-red-400"
-        >
-          <i class="fas fa-exclamation-triangle mr-2"></i>{{ errorMessage }}
-        </div>
-
-        <!-- Form -->
-        <form @submit.prevent="handleSubmit" class="space-y-6">
-          <!-- Username (Register Only) -->
-          <transition name="fade">
-            <div v-if="!isLogin" class="relative">
-              <div class="relative group">
-                <i
-                  class="fas fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-accent-blue text-xl z-10"
-                ></i>
-                <input
-                  v-model="formData.username"
-                  type="text"
-                  placeholder="Username"
-                  class="w-full pl-12 pr-4 py-5 bg-darker-blue/70 rounded-2xl text-white text-base transition-all duration-300 outline-none backdrop-blur-sm font-sans border border-accent-blue/30 group-hover:border-accent-blue/60 focus:border-cyber-green focus:shadow-lg focus:shadow-cyber-green/20 focus:-translate-y-0.5 placeholder:text-white/50"
-                  :class="{ 'border-red-500': errors.username }"
-                  required
-                />
-              </div>
-              <div
-                v-if="errors.username"
-                class="text-red-400 text-sm mt-2 pl-4"
-              >
-                {{ errors.username }}
-              </div>
-            </div>
-          </transition>
-
-          <!-- Email -->
-          <div class="relative">
-            <div class="relative group">
-              <i
-                class="fas fa-envelope absolute left-4 top-1/2 transform -translate-y-1/2 text-accent-blue text-xl z-10"
-              ></i>
-              <input
-                v-model="formData.email"
-                type="email"
-                placeholder="Email"
-                class="w-full pl-12 pr-4 py-5 bg-darker-blue/70 rounded-2xl text-white text-base transition-all duration-300 outline-none backdrop-blur-sm font-sans border border-accent-blue/30 group-hover:border-accent-blue/60 focus:border-cyber-green focus:shadow-lg focus:shadow-cyber-green/20 focus:-translate-y-0.5 placeholder:text-white/50"
-                :class="{ 'border-red-500': errors.email }"
-                required
-              />
-            </div>
-            <div v-if="errors.email" class="text-red-400 text-sm mt-2 pl-4">
-              {{ errors.email }}
-            </div>
-          </div>
-
-          <!-- Password -->
-          <div class="relative">
-            <div class="relative group">
-              <i
-                class="fas fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-accent-blue text-xl z-10"
-              ></i>
-              <input
-                v-model="formData.password"
-                :type="showPassword ? 'text' : 'password'"
-                placeholder="Password"
-                class="w-full pl-12 pr-16 py-5 bg-darker-blue/70 rounded-2xl text-white text-base transition-all duration-300 outline-none backdrop-blur-sm font-sans border border-accent-blue/30 group-hover:border-accent-blue/60 focus:border-cyber-green focus:shadow-lg focus:shadow-cyber-green/20 focus:-translate-y-0.5 placeholder:text-white/50"
-                :class="{ 'border-red-500': errors.password }"
-                required
-              />
-              <button
-                type="button"
-                class="absolute right-4 top-1/2 transform -translate-y-1/2 text-accent-blue text-xl transition-all duration-300 hover:text-cyber-green hover:scale-110 z-10"
-                @click="showPassword = !showPassword"
-              >
-                <i
-                  :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"
-                ></i>
-              </button>
-            </div>
-            <div v-if="errors.password" class="text-red-400 text-sm mt-2 pl-4">
-              {{ errors.password }}
-            </div>
-          </div>
-
-          <!-- Form Options (Login Only) -->
-          <div
-            v-if="isLogin"
-            class="flex justify-between items-center text-sm mb-8"
-          >
-            <div
-              class="flex items-center cursor-pointer"
-              @click="rememberMe = !rememberMe"
-            >
-              <div
-                class="w-5 h-5 border-2 border-accent-blue rounded mr-2 relative transition-all duration-300 flex items-center justify-center"
-                :class="rememberMe ? 'border-cyber-green bg-cyber-green' : ''"
-              >
-                <i
-                  v-if="rememberMe"
-                  class="fas fa-check text-white text-xs"
-                ></i>
-              </div>
-              <span class="text-accent-blue">Remember me</span>
-            </div>
-            <a
-              href="#"
-              class="text-cyber-green hover:opacity-80 transition-opacity duration-300"
-              >Forgot password?</a
-            >
-          </div>
-
-          <!-- Submit Button -->
-          <button
-            type="submit"
-            :disabled="isLoading"
-            class="w-full py-5 px-8 bg-gradient-to-r from-cyber-green via-accent-blue to-cyber-purple bg-[length:200%_200%] rounded-2xl text-white text-lg font-semibold transition-all duration-300 relative overflow-hidden mb-8 shadow-lg shadow-cyber-green/20 font-sans disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none hover:shadow-xl hover:shadow-cyber-green/40 hover:-translate-y-0.5 hover:animate-gradient-shift"
-          >
-            <span
-              v-if="isLoading"
-              class="inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"
-            ></span>
-            {{
-              isLoading
-                ? "Connecting..."
-                : isLogin
-                  ? "ACCESS SYSTEM"
-                  : "INITIALIZE ACCOUNT"
-            }}
-          </button>
-
-          <!-- Form Toggle -->
-          <div class="text-center text-accent-blue text-base">
-            {{ isLogin ? "Don't have access?" : "Already connected?" }}
-            <button
-              type="button"
-              class="text-cyber-green font-semibold ml-2 transition-all duration-300 hover:opacity-80 hover:scale-105 font-sans"
-              @click="toggleForm"
-            >
-              {{ isLogin ? "Create Account" : "Login" }}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { create } from "@bufbuild/protobuf";
-import { GenerateMatchesRequestSchema } from "@gd/proto/match/v1/match_service_pb";
-import { ref, onMounted } from "vue";
-import { matchClient } from "~/utils/service-client";
+import { Icon } from "@iconify/vue";
+import { ref, computed } from "vue";
+import Test from "~/components/features/tournaments/test.vue";
 
-// Page metadata for Nuxt
 definePageMeta({
   title: "Elite Gamer - Login",
   layout: false,
 });
 
-// Use Nuxt's built-in head management
 useHead({
   title: "Elite Gamer - Login",
   link: [
     {
       rel: "stylesheet",
-      href: "https://db.onlinewebfonts.com/c/359daf377c374b65e821b9f218fc91ef?family=Google+Sans+Flex",
-    },
-    {
-      rel: "stylesheet",
-      href: "https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&display=swap",
-    },
-    {
-      rel: "stylesheet",
-      href: "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css",
+      href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap",
     },
   ],
 });
 
-// Reactive data
-const isLogin = ref(true);
-const showPassword = ref(false);
-const rememberMe = ref(false);
-const isLoading = ref(false);
-const particles = ref([]);
-const successMessage = ref("");
-const errorMessage = ref("");
-const errors = ref({});
-
+// Form data
 const formData = ref({
-  email: "",
-  password: "",
   username: "",
 });
 
-// Generate floating particles
-const generateParticles = () => {
-  const colors = [
-    "var(--color-cyber-green)",
-    "var(--color-accent-blue)",
-    "var(--color-cyber-purple)",
-  ];
-  const newParticles = [];
+// Validation errors
+const errors = ref({
+  username: "",
+});
 
-  for (let i = 0; i < 20; i++) {
-    newParticles.push({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 4 + 2,
-      color: colors[Math.floor(Math.random() * colors.length)],
-      delay: Math.random() * 3,
-      duration: Math.random() * 4 + 3,
-    });
+// Touched fields
+const touched = ref({
+  username: false,
+});
+
+// Form submission state
+const isSubmitting = ref(false);
+
+// Forgot password dialog
+const showForgotPasswordDialog = ref(false);
+const phoneNumber = ref("");
+const phoneError = ref("");
+const isSubmittingPhone = ref(false);
+
+// Validation functions
+const validateUsername = () => {
+  if (!touched.value.username) return;
+  
+  if (!formData.value.username.trim()) {
+    errors.value.username = "Vui lòng nhập mã đăng nhập";
+  } else if (formData.value.username.length < 9) {
+    errors.value.username = "Mã đăng nhập phải có ít nhất 9 ký tự";
+  } else if (!/^[A-Z]{2,}[0-9]{4}[0-9]{3}$/.test(formData.value.username)) {
+    errors.value.username = "Định dạng không đúng (VD: PNS0596123)";
+  } else {
+    errors.value.username = "";
   }
-
-  particles.value = newParticles;
 };
 
-// Clear messages after timeout
-const clearMessages = () => {
-  setTimeout(() => {
-    successMessage.value = "";
-    errorMessage.value = "";
-  }, 5000);
+const validatePhone = () => {
+  if (!phoneNumber.value.trim()) {
+    phoneError.value = "Vui lòng nhập số điện thoại";
+    return false;
+  } else if (!/^[0-9]{10}$/.test(phoneNumber.value)) {
+    phoneError.value = "Số điện thoại phải có 10 chữ số";
+    return false;
+  } else {
+    phoneError.value = "";
+    return true;
+  }
 };
 
-// Form validation
-const validateForm = () => {
-  errors.value = {};
-
-  if (!formData.value.email) {
-    errors.value.email = "Email is required";
-  } else if (!/\S+@\S+\.\S+/.test(formData.value.email)) {
-    errors.value.email = "Email is invalid";
-  }
-
-  if (!formData.value.password) {
-    errors.value.password = "Password is required";
-  } else if (formData.value.password.length < 6) {
-    errors.value.password = "Password must be at least 6 characters";
-  }
-
-  if (!isLogin.value && !formData.value.username) {
-    errors.value.username = "Username is required";
-  }
-
-  return Object.keys(errors.value).length === 0;
+// Mark field as touched
+const markTouched = (field: string) => {
+  touched.value[field as keyof typeof touched.value] = true;
 };
 
+// Validate all fields
+const validateAll = () => {
+  touched.value.username = true;
+  validateUsername();
+};
+
+// Check if form is valid
+const isFormValid = computed(() => {
+  return (
+    formData.value.username.trim() &&
+    !errors.value.username
+  );
+});
+
+// Handle form submission
 const handleSubmit = async () => {
-  if (!validateForm()) {
-    errorMessage.value = "Please fix the errors above";
-    clearMessages();
+  validateAll();
+  
+  if (!isFormValid.value) {
     return;
   }
+  
+  isSubmitting.value = true;
+  
+  // Simulate API call
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  
+  isSubmitting.value = false;
+  
+  // Navigate to dashboard or show success
+  console.log("Login successful:", formData.value);
+};
 
-  isLoading.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
+// Forgot password functions
+const openForgotPasswordDialog = () => {
+  showForgotPasswordDialog.value = true;
+  phoneNumber.value = "";
+  phoneError.value = "";
+};
 
-  try {
-    // In a real app, you would call your API here
-    // Example: await $fetch('/api/auth/login', { method: 'POST', body: formData.value })
+const closeForgotPasswordDialog = () => {
+  showForgotPasswordDialog.value = false;
+  phoneNumber.value = "";
+  phoneError.value = "";
+};
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-
-    // Simulate random success/failure for demo
-    if (Math.random() > 0.3) {
-      successMessage.value = `${isLogin.value ? "Login" : "Registration"} successful! Welcome to Elite Gamer.`;
-      console.log("Form submitted:", formData.value);
-
-      // In a real app, you might redirect here:
-      // await navigateTo('/dashboard')
-    } else {
-      throw new Error("Invalid credentials");
-    }
-  } catch (error) {
-    errorMessage.value = isLogin.value
-      ? "Invalid email or password. Please try again."
-      : "Registration failed. Username or email may already exist.";
-  } finally {
-    isLoading.value = false;
-    clearMessages();
+const handleForgotPasswordSubmit = async () => {
+  if (!validatePhone()) {
+    return;
   }
+  
+  isSubmittingPhone.value = true;
+  
+  // Simulate API call
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  
+  isSubmittingPhone.value = false;
+  
+  // Show success or handle result
+  console.log("Phone submitted:", phoneNumber.value);
+  closeForgotPasswordDialog();
 };
 
-const toggleForm = () => {
-  isLogin.value = !isLogin.value;
-  formData.value = { email: "", password: "", username: "" };
-  rememberMe.value = false;
-  errors.value = {};
-  successMessage.value = "";
-  errorMessage.value = "";
+// Format username to uppercase
+const formatUsername = () => {
+  formData.value.username = formData.value.username.toUpperCase();
 };
-
-const testAPI = async () => {
-  const data = await playerClient.getPlayer();
-  console.log("data", data.players);
-};
-
-const testGenerateAPI = async () => {
-  const generateMatchesReq = create(GenerateMatchesRequestSchema, {
-    tournamentId: 1,
-    playerIds: ["1"],
-  });
-  const data = await matchClient.generateMatches(generateMatchesReq);
-  console.log("data", data.matches);
-};
-
-onMounted(() => {
-  generateParticles();
-  testGenerateAPI();
-  // testAPI()
-});
 </script>
 
-<style>
-/* Custom animations */
-@keyframes gradient-shift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+<template>
+  <ClientOnly>
+    <body class="bg-dark-bg min-h-screen text-white flex items-center justify-center p-6">
+      <!-- Background Decorations -->
+      <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div
+          class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-cyber-purple/20 to-transparent rounded-full blur-3xl"
+        ></div>
+        <div
+          class="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-accent-blue/20 to-transparent rounded-full blur-3xl"
+        ></div>
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-cyber-green/10 to-transparent rounded-full blur-3xl"
+        ></div>
+      </div>
+
+      <!-- Login Card -->
+      <div
+        class="relative w-xl max-w-xl bg-card-gradient border border-accent-blue/30 rounded-2xl shadow-2xl overflow-hidden"
+      >
+        <!-- Header -->
+        <div
+          class="bg-gradient-to-r from-cyber-purple/20 via-accent-blue/20 to-cyber-green/20 border-b border-accent-blue/20 p-6"
+        >
+          <div class="flex items-center justify-center mb-4">
+            <div
+              class="w-16 h-16 bg-gradient-to-br from-accent-blue to-cyber-purple rounded-2xl flex items-center justify-center shadow-lg shadow-accent-blue/50"
+            >
+              <Icon icon="mdi:gamepad-variant" class="text-white text-3xl" />
+            </div>
+          </div>
+          <h1
+            class="text-3xl font-black text-center bg-gradient-to-r from-accent-blue to-cyber-green bg-clip-text text-transparent mb-2"
+          >
+            ĐĂNG NHẬP
+          </h1>
+          <p class="text-center text-gray-400 text-sm">
+            Chào mừng trở lại, Elite Gamer!
+          </p>
+        </div>
+
+        <!-- Form -->
+        <form @submit.prevent="handleSubmit" class="p-6 space-y-5">
+          <!-- Username (Special Format) -->
+          <div>
+            <label class="block text-sm font-semibold text-gray-300 mb-2">
+              Mã đăng nhập
+              <span class="text-red-400">*</span>
+            </label>
+            <div class="relative">
+              <div
+                class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"
+              >
+                <Icon
+                  icon="mdi:account-key"
+                  class="text-sm transition-colors"
+                  :class="formData.username && !errors.username ? 'text-accent-blue' : 'text-gray-500'"
+                />
+              </div>
+              <input
+                v-model="formData.username"
+                @blur="markTouched('username'); validateUsername()"
+                @input="formatUsername(); validateUsername()"
+                type="text"
+                placeholder="PNS0596123"
+                class="w-full pl-12 pr-4 py-3 bg-darker-surface border rounded-lg text-white placeholder-gray-500 focus:outline-none transition-all uppercase tracking-wider font-mono"
+                :class="
+                  errors.username && touched.username
+                    ? 'border-red-500 focus:border-red-500 focus:shadow-lg focus:shadow-red-500/20'
+                    : 'border-accent-blue/20 focus:border-accent-blue/50 focus:shadow-lg focus:shadow-accent-blue/20'
+                "
+              />
+            </div>
+            <p
+              v-if="errors.username && touched.username"
+              class="mt-1.5 text-xs text-red-400 flex items-center"
+            >
+              <Icon icon="mdi:alert-circle" class="mr-1.5 text-sm flex-shrink-0" />
+              {{ errors.username }}
+            </p>
+            <div v-else class="mt-1.5 text-xs text-gray-400 space-y-1">
+              <p class="flex items-start">
+                <Icon icon="mdi:information" class="mr-1.5 text-sm flex-shrink-0 mt-0.5" />
+                <span>Định dạng: Chữ cái đầu tên + Tháng sinh + Năm sinh + 3 số cuối ID</span>
+              </p>
+              <p class="ml-5 text-gray-500">
+                VD: Phùng Ngọc Sơn - 20/05/1996 - 123 → <span class="text-cyber-green font-mono">PNS0596123</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Forgot Password -->
+          <div class="flex justify-end">
+            <button
+              type="button"
+              @click="openForgotPasswordDialog"
+              class="text-sm text-accent-blue hover:text-cyber-green transition-colors font-semibold"
+            >
+              Quên mật khẩu?
+            </button>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            :disabled="isSubmitting || !isFormValid"
+            class="w-full bg-gradient-to-r from-cyber-green to-accent-blue hover:from-cyber-green/80 hover:to-accent-blue/80 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed px-6 py-3 rounded-lg font-bold text-black disabled:text-gray-400 transition-all duration-200 shadow-lg"
+          >
+            <Icon
+              :icon="isSubmitting ? 'mdi:loading' : 'mdi:login'"
+              class="inline-block mr-2 text-lg"
+              :class="{ 'animate-spin': isSubmitting }"
+            />
+            {{ isSubmitting ? "Đang đăng nhập..." : "Đăng nhập" }}
+          </button>
+
+          <!-- Info Box -->
+          <div
+            class="bg-accent-blue/10 border border-accent-blue/30 rounded-lg p-4"
+          >
+            <div class="flex items-start space-x-3">
+              <Icon icon="mdi:shield-check" class="text-accent-blue mt-0.5 text-base flex-shrink-0" />
+              <div class="text-xs text-gray-300">
+                <span class="font-semibold text-white">Bảo mật đăng nhập:</span>
+                Thông tin đăng nhập được mã hóa SSL 256-bit và bảo vệ bởi hệ thống 2FA.
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Footer -->
+        <div
+          class="bg-darker-surface/50 border-t border-accent-blue/20 p-4 text-center"
+        >
+          <p class="text-xs text-gray-500">
+            Chưa có tài khoản?
+            <a href="#" class="text-accent-blue hover:text-cyber-green transition-colors font-semibold">
+              Đăng ký ngay
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Forgot Password Dialog -->
+      <div
+        v-if="showForgotPasswordDialog"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+        @click.self="closeForgotPasswordDialog"
+      >
+        <div class="bg-card-gradient border border-accent-blue/30 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+          <!-- Dialog Header -->
+          <div class="bg-gradient-to-r from-cyber-purple/20 via-accent-blue/20 to-cyber-green/20 border-b border-accent-blue/20 p-6">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xl font-bold text-white">Quên mật khẩu</h2>
+              <button
+                @click="closeForgotPasswordDialog"
+                class="text-gray-400 hover:text-white transition-colors"
+              >
+                <Icon icon="mdi:close" class="text-2xl" />
+              </button>
+            </div>
+            <p class="text-sm text-gray-400 mt-2">
+              Nhập số điện thoại để khôi phục mật khẩu
+            </p>
+          </div>
+
+          <!-- Dialog Content -->
+          <form @submit.prevent="handleForgotPasswordSubmit" class="p-6 space-y-5">
+            <div>
+              <label class="block text-sm font-semibold text-gray-300 mb-2">
+                Số điện thoại
+                <span class="text-red-400">*</span>
+              </label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <Icon
+                    icon="mdi:phone"
+                    class="text-sm transition-colors"
+                    :class="phoneNumber && !phoneError ? 'text-accent-blue' : 'text-gray-500'"
+                  />
+                </div>
+                <input
+                  v-model="phoneNumber"
+                  @input="validatePhone"
+                  type="tel"
+                  placeholder="0912345678"
+                  maxlength="10"
+                  class="w-full pl-12 pr-4 py-3 bg-darker-surface border rounded-lg text-white placeholder-gray-500 focus:outline-none transition-all"
+                  :class="
+                    phoneError
+                      ? 'border-red-500 focus:border-red-500 focus:shadow-lg focus:shadow-red-500/20'
+                      : 'border-accent-blue/20 focus:border-accent-blue/50 focus:shadow-lg focus:shadow-accent-blue/20'
+                  "
+                />
+              </div>
+              <p
+                v-if="phoneError"
+                class="mt-1.5 text-xs text-red-400 flex items-center"
+              >
+                <Icon icon="mdi:alert-circle" class="mr-1.5 text-sm flex-shrink-0" />
+                {{ phoneError }}
+              </p>
+            </div>
+
+            <!-- Submit Button -->
+            <button
+              type="submit"
+              :disabled="isSubmittingPhone"
+              class="w-full bg-gradient-to-r from-cyber-green to-accent-blue hover:from-cyber-green/80 hover:to-accent-blue/80 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed px-6 py-3 rounded-lg font-bold text-black disabled:text-gray-400 transition-all duration-200 shadow-lg"
+            >
+              <Icon
+                :icon="isSubmittingPhone ? 'mdi:loading' : 'mdi:send'"
+                class="inline-block mr-2 text-lg"
+                :class="{ 'animate-spin': isSubmittingPhone }"
+              />
+              {{ isSubmittingPhone ? "Đang gửi..." : "Gửi yêu cầu" }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </body>
+  </ClientOnly>
+</template>
+
+<style scoped>
+body {
+  background: linear-gradient(180deg, #061322 0%, #071022 30%, #0d1624 100%);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: "IBM Plex Sans", sans-serif;
 }
 
-.animate-gradient-shift {
-  animation: gradient-shift 1s ease-in-out;
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
 }
 
-/* Fade transitions for Vue */
-.fade-enter-active,
-.fade-leave-active {
-  transition: all 0.3s ease;
+::-webkit-scrollbar-track {
+  background: #0d1624;
 }
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(10px);
+::-webkit-scrollbar-thumb {
+  background: #3b82f6;
+  border-radius: 4px;
 }
 
-/* Font families */
-.font-orbitron {
-  font-family: "Orbitron", sans-serif;
-}
-
-.font-sans {
-  font-family:
-    "Google Sans Flex",
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    Arial;
+::-webkit-scrollbar-thumb:hover {
+  background: #10b981;
 }
 </style>

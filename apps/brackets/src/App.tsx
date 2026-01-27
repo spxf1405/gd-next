@@ -1,82 +1,17 @@
-import { useEffect, useMemo } from "react";
-import { BracketEdge, FinalMatchEdge } from "./features/flow/edge";
-import { CustomNode, FinalNode, FinalOfFinalNode } from "./features/flow/nodes";
-
-import {
-  Background,
-  Controls,
-  MiniMap,
-  ReactFlow
-} from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
-import "./App.css";
-import { FINAL_OF_FINAL_NODE_WIDTH, NODE_WIDTH } from "./features/flow/consts";
+import { useEffect } from "react";
 import { Setting } from "./features/settings";
+import { BracketFlow } from "./features/settings/bracket-flow";
+import { PlayerMatchHistory } from "./features/settings/player-history";
 import { PlayersDialog } from "./features/settings/players";
-import { useDimensionStore } from "./store/dismension";
-import { useMatchesStore } from "./store/match";
 import RoundSelect from "./features/settings/round-select";
 import GamingCommandMenu from "./features/settings/search-form";
-import { PlayerMatchHistory } from "./features/settings/player-history";
-import { BracketFlow } from "./features/settings/bracket-flow";
+import { useDimensionStore } from "./store/dismension";
 
-const edgeTypes = {
-  bracket: BracketEdge,
-  final: FinalMatchEdge,
-};
-
-const nodeTypes = {
-  final: FinalNode,
-  custom: CustomNode,
-  finalOfFinal: FinalOfFinalNode,
-};
+import "@xyflow/react/dist/style.css";
+import "./App.css";
 
 export default function App() {
-  const { initTourInfo, tourInfo } = useMatchesStore();
-  const { width, height, setSize } = useDimensionStore();
-
-  const { nodes, edges } = useMemo(() => {
-    const {
-      brackets: {
-        winner: { flow: wbFlow = { nodes: [], edges: [] } } = {},
-        loser: { flow: lbFlow = { nodes: [], edges: [] } } = {},
-      } = {},
-    } = tourInfo ?? {};
-
-    return {
-      nodes: [...wbFlow.nodes, ...lbFlow.nodes],
-      edges: [...wbFlow.edges, ...lbFlow.edges],
-    };
-  }, [tourInfo]);
-
-
-  const finalNode = useMemo(() => {
-    const wbFinals = nodes.filter(
-      (node) => node.id.startsWith("WB") && node.type === "final"
-    );
-
-    if (wbFinals.length) {
-      const finalX = wbFinals[0].position.x;
-
-      return [
-        {
-          id: "final-of-final",
-          type: "finalOfFinal",
-          position: {
-            // x: finalX + ((FINAL_OF_FINAL_NODE_WIDTH + NODE_WIDTH) % 2),
-            x: finalX + NODE_WIDTH / 2 - FINAL_OF_FINAL_NODE_WIDTH / 2,
-            y: 100,
-          },
-          data: {},
-        },
-      ];
-    }
-    return [];
-  }, [nodes]);
-
-  useEffect(() => {
-    initTourInfo(Array.from({ length: 17 }, (_, i) => String(i + 1)));
-  }, [initTourInfo]);
+  const { setSize } = useDimensionStore();
 
   useEffect(() => {
     const handleMessage = (event) => {
@@ -104,26 +39,6 @@ export default function App() {
         <GamingCommandMenu />
       </div>
       <BracketFlow />
-      {/* <div style={{ width, height }}>
-        <ReactFlow
-          colorMode="dark"
-          nodeTypes={nodeTypes}
-          nodes={finalNode.concat(nodes)}
-          edges={edges}
-          edgeTypes={edgeTypes}
-          zoomOnScroll={true}
-          zoomOnPinch={true}
-          zoomOnDoubleClick={true}
-          nodesDraggable={false}
-          minZoom={0.1}
-          edgesReconnectable={true}
-          onlyRenderVisibleElements={true}
-        >
-          <MiniMap />
-          <Controls />
-          <Background gap={12} size={1} />
-        </ReactFlow>
-      </div> */}
     </div>
   );
 }

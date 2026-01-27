@@ -103,32 +103,34 @@ body {
   --scrollbar-thumb-active: #5562ff;
 }
 
-.thin-scroll::-webkit-scrollbar {
+/* 1. Dành cho Chrome, Edge, Safari và các trình duyệt dựa trên Webkit */
+/* Thay vì .thin-scroll, ta dùng selector gốc để áp dụng toàn hệ thống */
+
+::-webkit-scrollbar {
   width: 10px;
+  height: 10px; /* Cho scrollbar ngang */
 }
 
-.thin-scroll::-webkit-scrollbar-track {
+::-webkit-scrollbar-track {
   background: var(--scrollbar-track);
-  border-radius: 10px;
 }
 
-.thin-scroll::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
   border-radius: 10px;
-  border: 2px solid var(--scrollbar-track);
+  border: 2px solid var(--scrollbar-track); /* Tạo khoảng trống giữa thumb và track */
 }
 
-.thin-scroll::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
 }
 
-.thin-scroll::-webkit-scrollbar-thumb:active {
+::-webkit-scrollbar-thumb:active {
   background: var(--scrollbar-thumb-active);
 }
 
-/* ---------- Firefox Scrollbar ---------- */
-.thin-scroll {
+/* 2. Dành cho Firefox (Sử dụng cho toàn bộ các phần tử có scroll) */
+* {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
-
